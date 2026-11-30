@@ -38,7 +38,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send((ROOT/'index.html').read_bytes(), 'text/html; charset=utf-8')
         elif route == '/api/status':
             self.send(json.dumps({'app': 'duet-studio-pixel', 'harmonizer': bool(URL and MODEL), 'lyrics': bool(LYRICS_MODEL), 'cloudLyrics': bool(OPENAI_KEY), 'decode': bool(shutil.which('ffmpeg'))}).encode(), 'application/json')
-        elif route in ('/theme.css', '/workflow.css', '/diary.js', '/app.js', '/home.js', '/asr-worker.js', '/mic-meter.js') or route.startswith('/assets/'):
+        elif route in ('/theme.css', '/workflow.css', '/diary.js', '/app.js', '/home.js', '/asr-worker.js', '/mic-meter.js', '/harmony-lyrics.js') or route.startswith('/assets/'):
             file = (ROOT / route.lstrip('/')).resolve()
             types = {'.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml'}
             if file.is_relative_to(ROOT.resolve()) and file.is_file() and file.suffix in types:
