@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 144" width="128" height="144" role="img" aria-labelledby="title" shape-rendering="crispEdges">
+  <title id="title">戴着耳机、微笑唱歌的像素伙伴</title>
+  <!-- Small, quiet notes leave the person's face as the focal point. -->
+  <path d="M18 25h4v-9h10v4h-6v10h-4v3h-7v-6h3z" fill="#9DAFC5"/>
+  <path d="M107 29h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#D8C9A0"/>
+  <path d="M12 84h6v3h3v-3h6v3h3v6h-3v3h-3v3h-6v-3h-3v-3h-3z" fill="#C3979E"/>
+  <path d="M14 87h3v3h-3z" fill="#E6C7CA"/>
+  <path d="M110 112h3v-8h8v3h-5v11h-7v-6z" fill="#AABCAF"/>
+  <path d="M26 117h3v3h3v3h-3v3h-3v-3h-3v-3h3z" fill="#D8C9A0"/>
+  <!-- Grounding pixels, trousers and shoes. -->
+  <path d="M38 138h54v2H38z" fill="#D6D8D5"/>
+  <path d="M44 108h40v18h-4v10H66v-18h-6v18H44z" fill="#374052"/>
+  <path d="M48 112h14v10h-6v10h-8zm18 0h14v10h-4v10h-8v-14h-2z" fill="#9DAFC5"/>
+  <path d="M48 112h10v4H48zm20 0h12v4H68z" fill="#C4D0DA"/>
+  <path d="M42 132h16v6H38v-4h4zm24 0h16v2h6v4H66z" fill="#374052"/>
+  <path d="M42 136h14v2H42zm26 0h16v2H68z" fill="#F2EEE7"/>
+  <!-- Sweater silhouette and an arm lifted toward the microphone. -->
+  <path d="M46 76h34v4h8v4h8v-8h10v16h-4v8H90v-4h-4v18H42v-8h-6V90h4V80h6z" fill="#374052"/>
+  <path d="M48 80h30v4h8v4h12v4h-4v4h-8v-4h-4v18H46v-6h-6V90h4v-6h4z" fill="#C3979E"/>
+  <path d="M48 84h10v4H48v12h-4V88h4zm14 22h16v4H62z" fill="#E6C7CA"/>
+  <path d="M78 88h4v22h-4zm-30 18h14v4H48z" fill="#A17F8C"/>
+  <path d="M55 76h18v6h-4v4H59v-4h-4z" fill="#374052"/>
+  <path d="M59 76h10v6H59z" fill="#E6C4AC"/>
+  <path d="M61 88h4v14h-4zm-7 13h20v3H54z" fill="#DAB9BD"/>
+  <!-- Hair silhouette, warm face and a soft stepped fringe. -->
+  <path d="M48 20h28v4h8v4h4v8h4v26h-4v10h-8v6H48v-4h-8V62h-4V36h4v-8h8z" fill="#374052"/>
+  <path d="M48 28h28v4h8v12h4v16h-4v8h-8v6H52v-4h-8V58h-4V40h4v-8h4z" fill="#5C5260"/>
+  <path d="M48 40h28v4h8v16h-4v8h-8v6H56v-4h-8v-8h-4V46h4z" fill="#EBD1B9"/>
+  <path d="M48 44h8v-4h18v4h4v4h4v10h-4v8h-6v4H56v-4h-6v-8h-2z" fill="#F3DDC7"/>
+  <path d="M46 32h30v4h6v8h-8v-4h-8v4h-8v-4h-6v8h-6z" fill="#5C5260"/>
+  <path d="M48 30h24v4H48zm-4 8h4v8h-4z" fill="#7A6872"/>
+  <!-- Eyes, cheeks and a small singing smile; no screen-like face. -->
+  <path d="M50 53h3v-2h6v2h3v2h-4v-2h-4v2h-4zm19 0h3v-2h6v2h3v2h-4v-2h-4v2h-4z" fill="#574B55"/>
+  <path d="M48 58h9v4h-9zm26 0h8v4h-8z" fill="#DBA9A6"/>
+  <path d="M61 61h9v2h-2v4h-5v-2h-2z" fill="#A8757E"/>
+  <path d="M64 65h3v2h-3z" fill="#E8BCB9"/>
+  <!-- Over-ear headphones and a hand gently holding the left ear cup. -->
+  <path d="M44 22h36v4h8v8h4v24h-8V36h-4v-6H44v6h-4v22h-8V34h4v-8h8z" fill="#374052"/>
+  <path d="M44 24h36v4H44zm-8 12h4v16h-4zm48 0h4v16h-4z" fill="#9DAFC5"/>
+  <path d="M30 44h12v20H30zm54 0h12v20H84z" fill="#374052"/>
+  <path d="M32 46h6v14h-6zm56 0h6v14h-6z" fill="#9DAFC5"/>
+  <path d="M32 46h6v3h-6zm56 0h6v3h-6z" fill="#D6DFE5"/>
+  <path d="M29 58h7v6h4v14h4v14H32V80h-4V64h1z" fill="#374052"/>
+  <path d="M31 60h4v8h3v10h-6V66h-1z" fill="#F3DDC7"/>
+  <path d="M32 78h6v6h3v6h-7v-8h-2z" fill="#C3979E"/>
+  <path d="M32 78h6v4h-6z" fill="#E6C7CA"/>
+  <!-- Hand-held microphone, tucked close enough to read as singing. -->
+  <path d="M99 49h10v4h4v13h-4v6h-2v20h-8V72h-2v-6h-4V53h6z" fill="#374052"/>
+  <path d="M99 53h10v12H97v-8h2z" fill="#AABCAF"/>
+  <path d="M99 53h10v3H99z" fill="#D7DFD6"/>
+  <path d="M98 59h3v3h-3zm6 0h3v3h-3z" fill="#6D7D77"/>
+  <path d="M99 67h10v3H99z" fill="#F2EEE7"/>
+  <path d="M101 72h4v17h-4z" fill="#9DAFC5"/>
+  <path d="M94 76h10v3h4v7h-4v3h-9v-5h-3v-5h2z" fill="#374052"/>
+  <path d="M96 78h7v3h3v4h-9v-3h-3v-3h2z" fill="#F3DDC7"/>
+  <path d="M101 92h4v8h-4v10h-4v10h-8v4h-9v-3h8v-4h7v-9h4v-9h2z" fill="#697586"/>
+</svg>

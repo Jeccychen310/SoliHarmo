@@ -168,7 +168,7 @@
     }
     library.querySelectorAll('audio').forEach(a => a.pause());
     releaseURLs();
-    library.innerHTML = `<div class="diary-library-head"><h2 id="diaryLibraryTitle">我的曲库</h2><button type="button" class="diary-library-close" aria-label="关闭曲库">×</button></div><div class="diary-library-body"><p class="diary-library-intro">每一首，都是你的声音。录音保存在这个浏览器里。</p><div class="diary-library-list"></div><p class="diary-library-message" role="status"></p></div>`;
+    library.innerHTML = `<div class="diary-library-head"><h2 id="diaryLibraryTitle">我的录音</h2><button type="button" class="diary-library-close" aria-label="关闭我的录音">×</button></div><div class="diary-library-body"><p class="diary-library-intro">每一首，都是你的声音。录音保存在这个浏览器里。</p><div class="diary-library-list"></div><p class="diary-library-message" role="status"></p></div>`;
     library.querySelector('.diary-library-close').onclick = () => library.close();
     const list = library.querySelector('.diary-library-list');
     const entries = records.slice().sort((a,b)=>b.at-a.at);
