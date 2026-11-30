@@ -6,7 +6,7 @@
  function sync(){
   const page=document.body.dataset.page||'0',state=card.dataset.state||'idle',key=page+state;
   const pose=state==='think'?'think':state==='sing'?'sing':['listen','mark'].includes(state)?'listen':'idle';
-  for(const id of ['miniCompanion','companionPortrait']){const image=$(id),src=`assets/companion-${pose}.svg`;if(image.getAttribute('src')!==src)image.src=src;}
+  for(const id of ['miniCompanion','companionPortrait']){const image=$(id),src=`assets/companion-${pose==='think'?'idle':pose}.png`;if(image.getAttribute('src')!==src)image.src=src;}
   document.body.dataset.companion=pose;
   if(last===key)return;last=key;
   const chapter=chapters[page]||chapters['0'];$('storyChapter').textContent=chapter[0];

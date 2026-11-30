@@ -20,7 +20,7 @@ export const PUBLIC_VENDOR_FILES = [
   'vendor/signalsmith-license.txt',
   'vendor/signalsmith-notice.txt',
 ];
-export const PUBLIC_ASSET_NAME = /^[a-z0-9-]+\.(?:svg|lrc|m4a|mp3|wav|ogg|flac)$/;
+export const PUBLIC_ASSET_NAME = /^[a-z0-9-]+\.(?:svg|png|lrc|m4a|mp3|wav|ogg|flac)$/;
 export const CLOUD_STATUS = Object.freeze({
   app: 'duet-studio-pixel', hosting: 'cloud-static', audioProcessing: 'browser', recordingStorage: 'browser',
   harmonizer: false, lyrics: false, cloudLyrics: false, decode: false,
