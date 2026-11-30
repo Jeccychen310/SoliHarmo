@@ -32,7 +32,7 @@
         const cancel = () => finish(abortError());
         try {
           const workerUrl = configuration.workerUrl || new URL('./audio-worker.js', scriptUrl || root.location?.href);
-          worker = new WorkerClass(workerUrl, {type: 'module', name: '陪你唱音频处理'});
+          worker = new WorkerClass(workerUrl, {type: 'module', name: 'SoliHarmo音频处理'});
           worker.onmessage = ({data}) => {
             if (settled) return;
             if (data?.type === 'progress') {

@@ -2,12 +2,12 @@
 (function(root){
 'use strict';
 const topics=[
- {id:'intervals',label:'音程',title:'三度、六度，究竟在数什么？',explain:'音程描述两个音之间的距离。先按音名字母或级数数跨度，再用半音数区分大、小等性质。三度与六度都可能是大音程，也可能是小音程。',example:'从 C 到 E：C–D–E，数到三，是大三度（4 个半音）。C 到 E♭ 同样是三度，却是小三度（3 个半音）。',try:'用在声屿：选「高三度」时，和声音高会随调性变化，并不是每个音都固定升 4 个半音。'},
+ {id:'intervals',label:'音程',title:'三度、六度，究竟在数什么？',explain:'音程描述两个音之间的距离。先按音名字母或级数数跨度，再用半音数区分大、小等性质。三度与六度都可能是大音程，也可能是小音程。',example:'从 C 到 E：C–D–E，数到三，是大三度（4 个半音）。C 到 E♭ 同样是三度，却是小三度（3 个半音）。',try:'用在 SoliHarmo：选「高三度」时，和声音高会随调性变化，并不是每个音都固定升 4 个半音。'},
  {id:'thirds',label:'三度和声',title:'同一条旋律，也可以多一层温柔',explain:'三度和声在主旋律上方或下方，沿选定音阶隔一个音级配唱。它常用于流行歌曲，但是否合适仍要听伴奏与和弦。',example:'以 C 大调为例，主旋律 C–D–E，上方三度可为 E–F–G。三个音对应的半音距离分别是 4、3、3。',try:'试着先选一小句，只加一个三度声部。调轻和声，听主旋律有没有更饱满。'},
- {id:'sixths',label:'六度和声',title:'高六度，让两条旋律拉开一点',explain:'六度比三度跨度更宽。大六度是 9 个半音，小六度是 8 个半音；按调性生成的高六度会在两者间变化。高音区太高时，听感也可能变薄。',example:'C 大调里，C 上方的六度是 A（大六度），E 上方的六度是 C（小六度）。所以「高六度」不等于固定升 9 个半音。',try:'用在声屿：先单独听高六度，再轻轻叠入混音。如果太亮，可以调低音量或减少选中的片段。'},
- {id:'key',label:'调性',title:'让音高走在同一条路上',explain:'调性给旋律和和声提供音高的中心与常用音阶。大调、小调的音阶排列不同；相同主音下，配出的三度、六度也可能不同。',example:'C 大调常用 C、D、E、F、G、A、B；C 自然小调常用 C、D、E♭、F、G、A♭、B♭。',try:'用在声屿：「自动听调」只是一个起点。听起来不合适时，在「调性与和弦」里手动选主音和大小调。'},
- {id:'chords',label:'和弦',title:'和声也要听懂伴奏的变化',explain:'和弦是多个音组成的结构，流行伴奏会随着时间切换和弦。和声落在当前和弦的音上，往往更稳定；经过音也能带来色彩。',example:'C 和弦包含 C–E–G，Am 包含 A–C–E。它们共有 C、E；沿用共同音，有时能让声部连接更平顺。',try:'用在声屿：知道歌曲的和弦时，可按伴奏时间填写 C、Am 等标记。启用后和弦音优先，三度、六度会适当调整。'},
- {id:'arrangement',label:'留白与层次',title:'不是每一个字，都需要和声',explain:'编配不仅决定唱什么音，也决定什么时候加入。主歌少一点、副歌多一点，或只强调句尾，能让层次随情绪变化。音量平衡同样影响主次。',example:'前半句让主唱独唱，最后几个字加入三度；下一句再留白。相同的和声，因为进入位置不同，会有不同的叙事感。',try:'用在声屿：先选句尾两个字。普通 LRC 的字词时间是估算，试听后微调，再生成并比较效果。'}
+ {id:'sixths',label:'六度和声',title:'高六度，让两条旋律拉开一点',explain:'六度比三度跨度更宽。大六度是 9 个半音，小六度是 8 个半音；按调性生成的高六度会在两者间变化。高音区太高时，听感也可能变薄。',example:'C 大调里，C 上方的六度是 A（大六度），E 上方的六度是 C（小六度）。所以「高六度」不等于固定升 9 个半音。',try:'用在 SoliHarmo：先单独听高六度，再轻轻叠入混音。如果太亮，可以调低音量或减少选中的片段。'},
+ {id:'key',label:'调性',title:'让音高走在同一条路上',explain:'调性给旋律和和声提供音高的中心与常用音阶。大调、小调的音阶排列不同；相同主音下，配出的三度、六度也可能不同。',example:'C 大调常用 C、D、E、F、G、A、B；C 自然小调常用 C、D、E♭、F、G、A♭、B♭。',try:'用在 SoliHarmo：「自动听调」只是一个起点。听起来不合适时，在「调性与和弦」里手动选主音和大小调。'},
+ {id:'chords',label:'和弦',title:'和声也要听懂伴奏的变化',explain:'和弦是多个音组成的结构，流行伴奏会随着时间切换和弦。和声落在当前和弦的音上，往往更稳定；经过音也能带来色彩。',example:'C 和弦包含 C–E–G，Am 包含 A–C–E。它们共有 C、E；沿用共同音，有时能让声部连接更平顺。',try:'用在 SoliHarmo：知道歌曲的和弦时，可按伴奏时间填写 C、Am 等标记。启用后和弦音优先，三度、六度会适当调整。'},
+ {id:'arrangement',label:'留白与层次',title:'不是每一个字，都需要和声',explain:'编配不仅决定唱什么音，也决定什么时候加入。主歌少一点、副歌多一点，或只强调句尾，能让层次随情绪变化。音量平衡同样影响主次。',example:'前半句让主唱独唱，最后几个字加入三度；下一句再留白。相同的和声，因为进入位置不同，会有不同的叙事感。',try:'用在 SoliHarmo：先选句尾两个字。普通 LRC 的字词时间是估算，试听后微调，再生成并比较效果。'}
 ];
 const KEY='shengyu.theory-notes.v1';
 function createNotebook(storage){
@@ -37,7 +37,7 @@ $('theoryPrev').addEventListener('click',()=>showLesson(topicIndex-1));$('theory
 $('theoryNote').addEventListener('input',()=>{dirty=true;$('noteStatus').textContent='正在保存…';clearTimeout(saveTimer);saveTimer=setTimeout(saveNote,450)});
 $('theoryNote').addEventListener('blur',saveNote);lesson.addEventListener('close',saveNote);
 window.addEventListener('pagehide',saveNote);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNote()});
-$('exportTheoryNotes').addEventListener('click',()=>{saveNote();const notes=notebook.all(),body='# 声屿 · 我的乐理笔记\n\n'+topics.map(t=>'## '+t.label+'\n\n'+(notes[t.id]||'（还没有笔记）')).join('\n\n');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([body],{type:'text/markdown;charset=utf-8'}));a.href=url;a.download='声屿-乐理笔记.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);$('noteStatus').textContent='已准备笔记下载';});
+$('exportTheoryNotes').addEventListener('click',()=>{saveNote();const notes=notebook.all(),body='# SoliHarmo · 我的乐理笔记\n\n'+topics.map(t=>'## '+t.label+'\n\n'+(notes[t.id]||'（还没有笔记）')).join('\n\n');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([body],{type:'text/markdown;charset=utf-8'}));a.href=url;a.download='SoliHarmo-乐理笔记.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);$('noteStatus').textContent='已准备笔记下载';});
 // In-place coaches keep the operation as the primary action. Explanations change
 // only when actual application state changes; tutorial replay never resets work.
 const steps={

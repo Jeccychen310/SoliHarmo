@@ -28,7 +28,7 @@ async function listFiles(directory, prefix = '') {
   return files.sort();
 }
 
-const body = '<!doctype html><title>陪你唱</title>';
+const body = '<!doctype html><title>SoliHarmo</title>';
 const audioBytes = Buffer.from([0, 255, 128, 0, 32, 127, 195, 40, 254]);
 const worker = createWorker({
   '/index.html': { body, contentType: 'text/html; charset=utf-8', byteLength: Buffer.byteLength(body), etag: '"home"' },

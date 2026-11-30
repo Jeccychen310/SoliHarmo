@@ -42,7 +42,7 @@ try:
 except OSError:
     pass
 url = f'http://127.0.0.1:{port}/'
-print('陪你唱：' + url, flush=True)
+print('SoliHarmo：' + url, flush=True)
 print('关闭此窗口可结束录音室。', flush=True)
 child = subprocess.Popen([sys.executable, str(ROOT / 'server.py')], cwd=ROOT, env=env)
 

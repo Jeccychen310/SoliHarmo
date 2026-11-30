@@ -144,3 +144,10 @@ body[data-companion-hidden="true"] .companion-touch img,body[data-companion-hidd
 .player-decoration .companion-effects,.player-decoration .companion-effects span{display:block}
 body[data-companion-quiet="true"] .player-decoration .companion-note,body[data-companion-quiet="true"] .player-decoration .companion-heart,body[data-companion-quiet="true"] .player-decoration .companion-aura{display:none}
 @media(prefers-reduced-motion:reduce){.player-decoration .companion-note,.player-decoration .companion-heart,.player-decoration .companion-aura{display:none}}
+
+/* SoliHarmo: the story stays secondary to the three ways to start. */
+.brand-origin{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:-2px 0 20px;padding:12px 16px;border-left:3px solid #a9b7c9;background:#e9edf280;color:#647187;font-size:12px;line-height:1.7}
+.brand-origin b{color:#405473;font-weight:700;letter-spacing:.025em}.brand-origin i{font-style:normal;color:#aa929e;margin:0 7px}.brand-origin-caption{display:inline;margin-left:18px;color:#727d8d}.brand-origin a{color:#62718a;text-underline-offset:4px;white-space:nowrap;padding:7px 0;flex:none}.brand-origin a:hover{color:#354d71;text-shadow:0 0 12px #9eaccf80}.brand-origin a:focus-visible{outline:2px solid #748da9;outline-offset:4px}
+.brand-term-note{background:#e9edf1;border-left:3px solid #a0b0c4;padding:12px 18px;font-size:14px;color:#626f82}.brand-term-note p{margin:0}.document-page #brand-story{scroll-margin-top:24px}
+@media(max-width:1000px){.brand-origin-caption{display:block;margin-left:0}}
+@media(max-width:680px){.brand-origin{font-size:11px;align-items:flex-start;gap:8px;padding:10px 12px;margin-bottom:16px}.brand-origin a{font-size:10px}.brand-origin i{margin:0 2px}.brand-origin-caption{font-size:10px;margin-top:3px}body header{flex-wrap:wrap;gap:8px}.brand-lockup{max-width:100%}body header .brand-home{font-size:21px;gap:8px}.brand-home img{width:30px;height:32px}.brand-tagline{margin-left:38px}.header-actions{margin-left:auto}.document-page header>a{overflow-wrap:anywhere}}
