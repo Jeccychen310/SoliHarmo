@@ -9,6 +9,7 @@ let ac,bed=null,songName='',ref=null,takeStart=0,recordedAt=0,position=0,step=0,
 const arrNode=[...document.querySelectorAll('[data-go]')];
 const sampleAt=2.4;
 function audio(){return ac ||= new AudioContext()}
+const micMeter=window.StudioMicMeter?.create($('micInputMeter'));
 
 const noteNames=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 const styles={piano:'暖调琴键',lofi:'Lo-fi 鼓点',pixel:'8-bit 电玩'};
@@ -147,14 +148,14 @@ $('record').onclick=async()=>{
  if(recording){stopRecord();return}if(!bed||busy)return;if(ref&&!confirm('重新录音会替换当前片段与选字。继续吗？'))return;
  const start=current();halt();if(start>bed.duration-.55){set('recInfo','当前位置离结尾太近，请往前拖一点。',true);return}
  busy=true;render();let stream;
- try{requestingMic=true;render();await audio().resume();stream=await mic();requestingMic=false;micGranted=true;
+ try{requestingMic=true;micMeter?.setState('permission');render();await audio().resume();stream=await mic();requestingMic=false;micGranted=true;
  const recCapture=await capture(stream), a=audio(), t0=Math.ceil((a.currentTime+.19)*a.sampleRate)/a.sampleRate;
  ranges=[];held=null;$('holdMark').setAttribute('aria-pressed','false');set('markStatus','唱到想加和声的地方，按住标记；松开结束。');selectAllClip=false;recording={id:globalThis.crypto?.randomUUID?.()||('take-'+Date.now()+'-'+Math.random().toString(36).slice(2)),startedAt:Date.now()+Math.round((t0-a.currentTime)*1000),capture:recCapture,clock:t0,stream,start,limit:Math.min(bed.duration,start+MAX)};
- const rec=recording;rec.timeout=setTimeout(()=>stopRecord('limit'),Math.ceil((rec.limit-start+t0-a.currentTime+.10)*1000));
+ const rec=recording;micMeter?.start(a,stream);rec.timeout=setTimeout(()=>stopRecord('limit'),Math.ceil((rec.limit-start+t0-a.currentTime+.10)*1000));
  stream.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{if(recording===rec)stopRecord('device')},{once:true}));
  set('recInfo',`正在录音 · ${recCapture.kind==='pcm'?'原始 PCM':'兼容录音'} · 最长 ${MAX} 秒`);set('takeQuality','');await playAt('record',start,t0);busy=false;render();
- }catch(e){stream?.getTracks().forEach(t=>t.stop());requestingMic=false;micGranted=false;recording=null;busy=false;set('recInfo',e.name==='NotAllowedError'?'未允许麦克风，伴奏没有开始。可在浏览器地址栏允许后重试，或点下方「用示例继续」。':e.message,true);render()}};
-async function stopRecord(reason='manual'){const rec=recording;if(!rec||rec.stopping)return;const last=current();markFinish(last);rec.stopping=true;render();const desired=clamp(audio().currentTime-rec.clock,0,rec.limit-rec.start);clearTimeout(rec.timeout);halt(false);
+ }catch(e){micMeter?.stop('unavailable');clearTimeout(recording?.timeout);if(recording?.capture)void recording.capture.stop().catch(()=>{});stream?.getTracks().forEach(t=>t.stop());requestingMic=false;micGranted=false;recording=null;busy=false;set('recInfo',e.name==='NotAllowedError'?'未允许麦克风，伴奏没有开始。可在浏览器地址栏允许后重试，或点下方「用示例继续」。':e.message,true);render()}};
+async function stopRecord(reason='manual'){const rec=recording;if(!rec||rec.stopping)return;const last=current();markFinish(last);rec.stopping=true;micMeter?.stop();render();const desired=clamp(audio().currentTime-rec.clock,0,rec.limit-rec.start);clearTimeout(rec.timeout);halt(false);
  try{const result=await rec.capture.stop(rec.clock+desired);let original,missing=0,cut=0;
  if(rec.capture.kind==='pcm'){const rate=rec.capture.rate,startFrame=Math.round(rec.clock*rate),end=startFrame+Math.round(desired*rate),built=buildPcm(result,startFrame,end,rate);original=built.out;missing=built.missing/rate;cut=built.cut/rate}
  else{const raw=await audio().decodeAudioData(await result.arrayBuffer()),lead=Math.max(0,rec.clock-rec.capture.started),len=Math.min(desired,raw.duration-lead);if(len<.45)throw Error('这一段太短或录音没有成功，请重试。');const off=new OfflineAudioContext(1,Math.floor(len*raw.sampleRate),raw.sampleRate),s=off.createBufferSource();s.buffer=raw;s.connect(off.destination);s.start(0,lead,len);original=await off.startRendering();cut=desired-len;}
@@ -165,7 +166,7 @@ async function stopRecord(reason='manual'){const rec=recording;if(!rec||rec.stop
  const note=missing>.08||cut>.08?'检测到麦克风数据有缺口或提前结束。':q.clip>=8?'检测到输入音量过高；请调低麦克风输入。':q.rms<.0025?'录音电平很低，请检查麦克风。':q.tail<.001?'最后一秒的输入很轻，可独听确认尾句。':'';
  const text=`录音 ${time(rec.start)}–${time(rec.start+original.duration)}。${why}${note}`;set('recInfo',text,!!note);set('takeQuality',text,!!note);
  recording=null;navigate(2);recognizeAuto()
- }catch(e){set('recInfo',e.message,true)}finally{rec.stream.getTracks().forEach(t=>t.stop());recording=null;render()}}
+ }catch(e){set('recInfo',e.message,true)}finally{micMeter?.stop();rec.stream.getTracks().forEach(t=>t.stop());recording=null;render()}}
 
 function tokenTexts(text){return text.normalize('NFC').replace(/\p{Script=Han}/gu,m=>` ${m} `).match(/\p{Script=Han}|[\p{L}\p{M}\p{N}]+(?:[’'][\p{L}\p{M}\p{N}]+)*/gu)||[]}
 function asciiWord(t){return !/\p{Script=Han}/u.test(t)}

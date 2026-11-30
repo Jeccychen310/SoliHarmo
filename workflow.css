@@ -335,6 +335,29 @@ body:not([data-page="0"]) .mixer-note { color: #6a7480; }
 }
 
 /* Keep the words beside the recording controls, within the same sightline. */
+.mic-input-meter { grid-column: 1 / -1; padding: 12px 14px; border: 1px solid #b3bec9; background: #e8edf0; box-shadow: inset 1px 1px #fff; }
+.mic-meter-heading { display: flex; align-items: baseline; gap: 10px; margin-bottom: 9px; }
+body[data-page="1"] .mic-meter-heading h2 { margin: 0; font-size: 14px; white-space: nowrap; }
+#micLevelStatus { color: #647386; font-size: 12px; line-height: 1.5; }
+#micLevelValue { margin-left: auto; min-width: 34px; color: #435d79; font: 650 13px ui-monospace, monospace; text-align: right; }
+.mic-meter-bars { height: 30px; display: flex; align-items: end; gap: 3px; overflow: hidden; }
+.mic-meter-bars i { flex: 1; height: 100%; min-width: 0; background: #86a4b8; transform: scaleY(max(.06, var(--level, 0))); transform-origin: bottom; }
+.mic-input-meter[data-state="idle"] .mic-meter-bars i,
+.mic-input-meter[data-state="permission"] .mic-meter-bars i,
+.mic-input-meter[data-state="unavailable"] .mic-meter-bars i { background: #b8c1ca; }
+.mic-input-meter[data-state="active"] { border-color: #94adab; background: #e4ece8; }
+.mic-input-meter[data-state="active"] .mic-meter-bars i { background: #8aa79d; }
+.mic-input-meter[data-state="hot"] { background: #efe1e3; border-color: #c69ba6; }
+.mic-input-meter[data-state="hot"] .mic-meter-bars i { background: #ba8796; }
+.mic-input-meter[data-state="hot"] #micLevelStatus { color: #8c4e61; }
+.mic-input-meter[data-state="quiet"] #micLevelStatus,
+.mic-input-meter[data-state="muted"] #micLevelStatus { color: #8c7655; }
+@media (max-width: 480px) {
+  .mic-input-meter { padding: 10px; }
+  .mic-meter-heading { flex-wrap: wrap; gap: 3px 8px; }
+  #micLevelStatus { order: 3; flex-basis: 100%; font-size: 11px; }
+  .mic-meter-bars { height: 25px; gap: 2px; }
+}
 body[data-page="1"] .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 body[data-page="1"] #step1:not([hidden]) {
   display: grid;

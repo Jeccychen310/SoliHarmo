@@ -4,7 +4,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const PUBLIC_FILES = ['index.html', 'theme.css', 'workflow.css', 'app.js', 'home.js', 'diary.js', 'asr-worker.js'];
+const PUBLIC_FILES = ['index.html', 'theme.css', 'workflow.css', 'app.js', 'home.js', 'diary.js', 'asr-worker.js', 'mic-meter.js'];
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml' };
 
 export async function buildCloud(root = projectRoot, out = resolve(root, 'dist')) {

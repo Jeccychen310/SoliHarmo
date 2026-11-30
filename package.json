@@ -6,6 +6,6 @@
   "scripts": {
     "build": "node scripts/build-cloud.mjs",
     "validate": "node scripts/validate-cloud.mjs",
-    "test": "node --test tests/diary.test.cjs tests/cloud.test.mjs"
+    "test": "node --test tests/diary.test.cjs tests/cloud.test.mjs tests/mic-meter.test.cjs"
   }
 }

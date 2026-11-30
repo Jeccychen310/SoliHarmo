@@ -101,6 +101,10 @@ body[data-page="1"] .companion{border-color:#49604f;background:#1a2722;margin-to
 <div class="rec-song"><img id="recordCover" alt="" width="88" height="88"><div><p class="song-eyebrow" id="recordArtist">当前歌曲 · 已载入伴奏</p><h1 id="recordSongTitle">Back to December</h1><p class="song-subline">戴上耳机，把这一句唱给自己。</p></div></div>
 <div class="record-deck"><div class="deck-heading"><span>伴奏时间轴</span><span>每次最多录 90 秒</span></div><div id="dock1"></div><p class="rec-entry status">起唱位置 <strong id="startPoint">0:00.0</strong><span id="recordingTip"></span><span id="recRemaining"></span></p></div>
 <div class="rec-controls" role="group" aria-label="录歌主要操作">
+<section class="mic-input-meter" id="micInputMeter" data-state="idle" aria-labelledby="micLevelTitle">
+<div class="mic-meter-heading"><h2 id="micLevelTitle">我的声音</h2><span id="micLevelStatus" role="status" aria-live="polite">开唱后，看看你的声音</span><output id="micLevelValue" aria-hidden="true">—</output></div>
+<div id="micLevelGauge" role="meter" aria-label="麦克风输入音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="麦克风未开启"><div class="mic-meter-bars" id="micLevelBars" aria-hidden="true"></div></div>
+</section>
 <button id="previewBed" class="preview-action" disabled aria-pressed="false"><span class="control-icon" aria-hidden="true">▷</span><span id="previewBedText">试听伴奏</span></button>
 <button class="primary mic" id="record" disabled><span class="rec-dot" aria-hidden="true"></span><span id="recordText">开始录音</span></button>
 <button class="secondary mark-action" id="holdMark" disabled aria-describedby="markStatus" aria-pressed="false"><span class="control-icon" aria-hidden="true">＋</span><span>按住标记和声</span></button></div>
@@ -171,5 +175,6 @@ body[data-page="1"] .companion{border-color:#49604f;background:#1a2722;margin-to
 </ol><p>不用一次唱好。慢慢来，我们一起。</p><div class="lesson-actions"><button data-close-lesson>知道了</button><button id="lessonDemo" class="primary">用示例试试 →</button></div></div>
 </dialog><div id="pointerGlow" aria-hidden="true"></div>
 <script src="diary.js"></script>
+<script src="mic-meter.js"></script>
 <script src="app.js"></script>
 <script src="home.js"></script></body></html>
