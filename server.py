@@ -19,7 +19,7 @@ OPENAI_KEY=os.getenv('OPENAI_API_KEY','').strip()
 CLOUD_MODEL='gpt-transcribe'
 CLOUD_LIMIT=threading.BoundedSemaphore(3)
 PUBLIC_FILES = frozenset({
-    '/story.js', '/story.css', '/guide.js', '/guide.css', '/product.html', '/product.md', '/flow.html', '/theme.css', '/workflow.css', '/diary.js', '/app.js', '/home.js',
+    '/story.js', '/story.css', '/guide.js', '/guide.css', '/learning.js', '/learning.css', '/product.html', '/product.md', '/flow.html', '/theme.css', '/workflow.css', '/diary.js', '/app.js', '/home.js',
     '/asr-worker.js', '/mic-meter.js', '/harmony-lyrics.js',
     '/audio-engine.js', '/audio-worker.js', '/audio-pipeline.js',
     '/harmony-rules.js', '/noise-engine.js', '/pitch-engine.js',

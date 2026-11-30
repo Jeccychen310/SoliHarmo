@@ -5,9 +5,9 @@
   $('navUpload').addEventListener('click',()=>$('homeImport').click());
   $('navPopular').addEventListener('click',()=>$('welcomeDemo').click());
   $('navMine').addEventListener('click',()=>$('openRecordings').click());
-  $('navFreeSing').addEventListener('click',()=>$('freeSing').click());
-  $('navLearn').addEventListener('click',()=>$('learnHarmony').click());
-  $('navDiary').addEventListener('click',()=>{const el=$('diaryTitle');el.tabIndex=-1;el.focus();el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'})});
+
+
+
   const map=$('featureMap');map.addEventListener('toggle',()=>{map.querySelector('.feature-toggle').textContent=map.open?'收起全景 −':'展开全景 ＋'});
   const scenes=[
     {label:'选伴奏',title:'先选一首，今天想唱的歌',copy:'上传自己的伴奏，或从热门曲库里选一首。',art:'<div class="tour-song"><img src="assets/cover-dou-quan.svg" alt=""><div><small>热门曲库</small><strong>兜圈</strong><span>林宥嘉 · 内置伴奏与歌词</span></div><b>＋</b></div><div class="tour-pill">也可以上传 MP3 / WAV</div>'},
@@ -31,7 +31,8 @@
   function pause(){playing=false;cancelAnimationFrame(frame);frame=0;draw()}
   function tick(now){if(!playing||!dialog.open)return;elapsed=Math.min(20000,elapsed+Math.max(0,Math.min(200,now-last)));last=now;if(elapsed>=20000){pause();return}draw();frame=requestAnimationFrame(tick)}
   function play(){if(playing)return;if(elapsed>=20000)elapsed=0;playing=true;last=performance.now();draw();frame=requestAnimationFrame(tick)}
-  function open(index=0){opener=document.activeElement;pause();elapsed=index*4000;scene=-1;dialog.showModal();draw();if(!reduced.matches)play()}
+  let contextual=false;
+  function open(index=0,context=false){contextual=context;$('tourStart').textContent=context?'回到这一步 →':'我也来唱 →';opener=document.activeElement;pause();elapsed=index*4000;scene=-1;dialog.showModal();draw();if(!reduced.matches)play()}
   $('openQuickTour').addEventListener('click',()=>open());
   document.querySelectorAll('[data-tour-scene]').forEach(b=>b.addEventListener('click',()=>open(Number(b.dataset.tourScene))));
   dialog.querySelectorAll('[data-scene]').forEach(b=>b.addEventListener('click',()=>{pause();elapsed=Number(b.dataset.scene)*4000;draw()}));
@@ -39,7 +40,8 @@
   $('tourReplay').addEventListener('click',()=>{pause();elapsed=0;scene=-1;draw();if(!reduced.matches)play()});
   $('closeTour').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('close',()=>{pause();opener?.focus()});
-  $('tourStart').addEventListener('click',()=>{dialog.close();$('navPopular').click()});
+  $('tourStart').addEventListener('click',()=>{dialog.close();if(!contextual)$('navPopular').click()});
+  window.addEventListener('studio:guide',e=>open(Math.max(0,Math.min(4,Number(e.detail.scene)||0)),true));
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog.open)pause()});
   reduced.addEventListener('change',()=>{if(reduced.matches&&dialog.open)pause()});
 })();

@@ -145,6 +145,7 @@ function render(){
  $('play').textContent=player?'Ⅱ 暂停':step===1||activeMode()==='bed'?'▶ 播放伴奏':step===4&&liveMix?'▶ 开始自己唱':activeMode()==='harmony'?'▶ 播放和声':activeMode()==='voice'?'▶ 听听原声':activeMode()==='clean'?'▶ 听处理后':'▶ 播放混音';
  if(bed&&ref){$('takeBand').hidden=false;$('takeBand').style.left=`${100*takeStart/bed.duration}%`;$('takeBand').style.width=`${100*ref.duration/bed.duration}%`;set('takeRange',`录音 ${time(takeStart)}–${time(takeStart+ref.duration)}`)}else{$('takeBand').hidden=true;set('takeRange','')}
  syncRecordRoom();portrait();
+ window.dispatchEvent(new CustomEvent('studio:state',{detail:{step,busy,recording:!!recording,stopping:!!recording?.stopping,requestingMic,generating,hasTake:!!ref,canGenerate:!$('generate').disabled,partial:!selectAllClip}}));
 }
 function halt(update=true){playEpoch++;if(player){position=current();let p=player;player=null;cancelAnimationFrame(frame);for(const s of p.nodes)try{s.stop()}catch{}}if(update){clock(position);render()}}
 function quietPhrase(){if(phraseNode){try{phraseNode.stop()}catch{}phraseNode=null}}
@@ -182,7 +183,7 @@ function newBed(b,name,preset=null,lyrics=''){
  buildFlowEnvelope();if(preset&&lyrics)loadLyrics(lyrics,`内置歌词 · ${preset.title}`);else buildRecordLyrics();
  set('backInfo',`${time(b.duration)} · 拖动后可先试听`);set('recInfo',preset?.lyricsNote||'');clock(0);render();
 }
-async function loadBackingFile(f){const input=$('backFile');if(!f||busy||recording||generating)return;if(ref&&!confirm('更换伴奏会清空当前录音和选择。继续吗？')){input.value='';return}busy=true;halt();set('backInfo','正在准备伴奏…');render();try{if(f.size>55_000_000)throw Error('伴奏最大 55 MB。');let a;try{a=await audio().decodeAudioData(await f.arrayBuffer())}catch{if(!canDecode)throw Error('浏览器无法解码这个文件。请换 MP3 / WAV，或用带 FFmpeg 的本机服务。');const r=await fetch('/api/decode-backing',{method:'POST',body:f,headers:{'Content-Type':'application/octet-stream'},signal:AbortSignal.timeout(75000)});if(!r.ok)throw Error(await r.text());a=await audio().decodeAudioData(await r.arrayBuffer())}if(a.duration<.7||a.duration>900)throw Error('支持 0.7 秒至 15 分钟的伴奏。');newBed(a,f.name);navigate(1)}catch(err){set('backInfo',err.message,true)}finally{busy=false;input.value='';render()}}
+async function loadBackingFile(f){const input=$('backFile');if(!f||busy||recording||generating)return;if(ref&&!confirm('更换伴奏会清空当前录音和选择。继续吗？')){input.value='';return}busy=true;halt();set('backInfo','正在准备伴奏…');set('homeStatus','正在读取伴奏，准备好就带你进录音室…');render();try{if(f.size>55_000_000)throw Error('伴奏最大 55 MB。');let a;try{a=await audio().decodeAudioData(await f.arrayBuffer())}catch{if(!canDecode)throw Error('浏览器无法解码这个文件。请换 MP3 / WAV，或用带 FFmpeg 的本机服务。');const r=await fetch('/api/decode-backing',{method:'POST',body:f,headers:{'Content-Type':'application/octet-stream'},signal:AbortSignal.timeout(75000)});if(!r.ok)throw Error(await r.text());a=await audio().decodeAudioData(await r.arrayBuffer())}if(a.duration<.7||a.duration>900)throw Error('支持 0.7 秒至 15 分钟的伴奏。');newBed(a,f.name);navigate(1)}catch(err){set('backInfo',err.message,true);set('homeStatus',err.message,true)}finally{busy=false;input.value='';render()}}
 $('backFile').onchange=e=>loadBackingFile(e.target.files[0]);
 document.querySelector('label[for=backFile]').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('backFile').click()}};
 function demoBed(){const out=new Float32Array(sampleRate*24);for(let j=0;j<32;j++){const start=Math.round(j*.75*sampleRate),notes=[48,52,55,60],m=notes[j%4],f=440*2**((m-69)/12);for(let i=0;i<sampleRate*.55&&start+i<out.length;i++){const t=i/sampleRate,y=Math.sin(2*Math.PI*f*t)*.10+Math.sin(4*Math.PI*f*t)*.025;out[start+i]+=y*Math.min(1,t/.025,(.55-t)/.04)*Math.exp(-t*3)}}return buffer(out)}
@@ -346,7 +347,7 @@ async function loadBuiltInSong(index){
  const preset=builtInSongs[index];
  if(!preset||busy||recording||generating)return;
  if(ref&&!confirm('换歌会替换当前录音，继续吗？'))return;
- busy=true;render();set('backInfo',`正在准备《${preset.title}》…`);
+ busy=true;render();set('backInfo',`正在准备《${preset.title}》…`);set('homeStatus',`正在准备《${preset.title}》，稍等就好…`);
  try{
   await audio().resume();
   const [audioResponse,lyrics]=await Promise.all([
@@ -357,7 +358,7 @@ async function loadBuiltInSong(index){
   if(!parseLyrics(lyrics).some(row=>row.text&&Number.isFinite(row.at)))throw Error('没有读到内置歌词');
   const b=await audio().decodeAudioData(await audioResponse.arrayBuffer());
   newBed(b,preset.title,preset,lyrics);example=false;navigate(1);
- }catch(e){set('backInfo','歌曲加载失败。请重试，或导入自己的伴奏。',true)}
+ }catch(e){set('backInfo','歌曲加载失败。请重试，或导入自己的伴奏。',true);set('homeStatus','歌曲加载失败。请重试，或上传自己的伴奏。',true)}
  finally{busy=false;render()}
 }
 $('featured').onclick=()=>loadBuiltInSong(albumIndex);

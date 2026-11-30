@@ -41,7 +41,7 @@ body[data-page="1"] .companion{border-color:#49604f;background:#1a2722;margin-to
 
 </style>
 <link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="workflow.css"><link rel="stylesheet" href="story.css"><link rel="stylesheet" href="guide.css"><body><main><header>
+<link rel="stylesheet" href="workflow.css"><link rel="stylesheet" href="story.css"><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="learning.css"><body><main><header>
 <div class="brand-lockup"><button class="brand brand-home" data-go="0" aria-label="声屿，回到首页"><img src="assets/logo.svg" alt=""><span>声屿</span></button><p class="brand-tagline">把独唱，唱成有回应的歌</p></div>
 <div class="header-actions"><button class="companion-hello" id="sayHello" aria-label="和小满打个招呼"><img id="miniCompanion" src="assets/companion-idle.png" alt="小满"><span>小满在这里</span></button><button class="home-return" data-go="0">回到首页 ↖</button><img src="assets/heart.svg" alt=""><span class="header-avatar" aria-label="本机录音室">C</span></div>
 </header><div class="story-ribbon"><span id="storyChapter">序章 / 今天，把声音留在这里</span><p id="storyLine" role="status">“我是小满。你先唱，我会在你选的地方加入。”</p></div>
@@ -53,43 +53,30 @@ body[data-page="1"] .companion{border-color:#49604f;background:#1a2722;margin-to
 <li><button data-go="4"><b>05</b> 调音量</button></li>
 </ol></nav>
 <div class="layout"><article class="workspace">
-<section class="panel home-page" id="step0" tabindex="-1" aria-labelledby="coverTitle">
+<section class="panel home-page" id="step0" tabindex="-1" aria-labelledby="launchTitle">
 <section class="launchpad" aria-labelledby="launchTitle">
-  <div class="launch-heading"><div><p class="launch-kicker">第一次来？从这里开始</p><h2 id="launchTitle">让你的声音，陪自己合唱。</h2></div><button id="openQuickTour" class="tour-trigger"><span aria-hidden="true">▷</span><span>20 秒，看懂怎么玩<small>小满带你走一遍</small></span></button></div>
+  <div class="launch-heading"><div><p class="launch-kicker">第一次来？从这里开始</p><h1 id="launchTitle">让你的声音，陪自己合唱。</h1></div><button id="openQuickTour" class="tour-trigger"><span aria-hidden="true">▷</span><span>20 秒，看懂怎么玩<small>小满带你走一遍</small></span></button></div>
   <nav class="launch-paths" aria-label="开始唱歌">
-    <button id="navUpload" class="launch-path path-upload"><img src="assets/music-file.svg" alt=""><span><strong>上传伴奏，开始唱</strong><small>带上喜欢的歌，录下你的声音</small></span><b aria-hidden="true">↗</b></button>
+    <button id="navUpload" class="launch-path path-upload" aria-describedby="homeStatus"><img src="assets/music-file.svg" alt=""><span><strong>上传伴奏，开始唱</strong><small>带上喜欢的歌，录下你的声音</small></span><b aria-hidden="true">↗</b></button>
     <button id="navPopular" class="launch-path path-popular"><img src="assets/notes.svg" alt=""><span><strong>看看热门曲库</strong><small>伴奏和歌词已备好，选首就能唱</small></span><b aria-hidden="true">↗</b></button>
     <button id="navMine" class="launch-path path-mine"><img src="assets/folder.svg" alt=""><span><strong>去我的曲库</strong><small>回听保存在这个浏览器的录音</small></span><b aria-hidden="true">↗</b></button>
   </nav>
+  <div id="homeDrop" class="home-drop-hint">伴奏也可以拖到这里 <button id="homeImport" hidden>选伴奏</button><button id="welcomeDemo" hidden>热门曲库</button></div><output id="homeStatus" class="status" role="status"></output>
   <details class="feature-map" id="featureMap"><summary><span>在声屿，你还可以<span class="feature-summary">选字词 · 配三度 / 六度 · 调音 · 留作品</span></span><span class="feature-toggle">展开全景 ＋</span></summary>
     <div class="feature-grid">
       <article><span class="feature-index">01 / 选位置</span><h3>一句，也可以只几个字</h3><p>整段录音、整句或单个字词都能加和声。唱的时候也能按住标记。</p><small>普通 LRC 的字词时间为估算，可试听并微调。</small><button data-tour-scene="2">看看怎么选 →</button></article>
       <article><span class="feature-index">02 / 选声部</span><h3>用你的音色，唱另一条旋律</h3><div class="feature-chips"><span>低三度</span><span>高三度</span><span>高六度</span></div><p>可叠加声部，轻度降噪、共振峰保护。支持自动／手动调性与和弦规则。</p><small>具体听感随录音质量与设置变化。</small><button data-tour-scene="3">看看怎么配 →</button></article>
       <article><span class="feature-index">03 / 听与留</span><h3>调轻一点，再一起唱</h3><p>分轨试听、调节音量，导出合唱 WAV。「自己唱」会静音原唱录音，按时间轴播放和声。</p><small>目前不支持听你现场唱到哪，再自动跟入。</small><button data-tour-scene="4">看看怎么听 →</button></article>
-      <article><span class="feature-index">04 / 日常陪伴</span><h3>灵感和练习，都有地方放</h3><p>清唱录音、每日和声小技巧，还有记录唱歌日子的和声日记。</p><div class="feature-links"><button id="navFreeSing">清唱录音 ↗</button><button id="navLearn">学和声 ↗</button><button id="navDiary">和声日记 ↓</button><a href="flow.html">完整流程 ↗</a></div></article>
+      <article><span class="feature-index">04 / 日常陪伴</span><h3>灵感和练习，都有地方放</h3><p>清唱录音、可记笔记的乐理知识，还有记录唱歌日子的和声日记。</p><div class="feature-links"><a href="flow.html">完整流程 ↗</a></div></article>
     </div>
   </details>
 </section>
-  <div class="home-heading"><div><p class="eyebrow">一座收留声音的小岛</p><h1 id="coverTitle">今天想唱什么</h1></div><span class="home-date" id="homeDate"></span></div>
+  <div class="home-heading"><div><p class="eyebrow">一座收留声音的小岛</p><h2 id="coverTitle">声音里的小日常</h2></div><span class="home-date" id="homeDate"></span></div>
   <div class="home-grid">
     <div class="home-main">
-      <section class="retro-window sing-window" aria-labelledby="singTitle">
-        <div class="window-bar"><h2 id="singTitle"><img src="assets/microphone.svg" alt="">从本地上传伴奏</h2><span class="window-dots" aria-hidden="true"><i></i><i></i></span></div>
-        <div class="sing-content"><h3 class="sing-greeting">先留下一段，属于你的声音</h3><p class="sing-description">选一首喜欢的歌，唱下自己的旋律。再邀请小满，用你的音色补上另一条和声。</p>
-          <div class="sing-body"><div class="upload-zone" id="homeDrop" role="group" aria-label="选择或拖入伴奏">
-            <img class="upload-art pixel-art" src="assets/music-file.svg" alt="" width="88" height="96">
-            <button class="primary hero-button" id="homeImport">选伴奏 <span aria-hidden="true">＋</span></button>
-            <p>也可以拖到这里 <small>MP3 / WAV 等音频</small></p>
-            <button class="text-link" id="welcomeDemo">还没有伴奏？去看看热门伴奏 <span aria-hidden="true">↗</span></button>
-          </div><div class="player-decoration" aria-hidden="true"><img class="pixel-art" src="assets/companion-idle.png" alt=""><span>我是小满，第一句交给你。</span></div></div>
-          <output id="homeStatus" class="status" role="status"></output>
-          <div class="pixel-equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        </div>
-      </section>
       <nav class="home-tools" aria-label="创作工具">
-        <button class="tool-tile" id="openLibrary"><img src="assets/folder.svg" alt=""><span><strong>热门曲库</strong><small>选首喜欢的歌</small></span><b aria-hidden="true">↗</b></button>
-        <button class="tool-tile" id="freeSing"><img src="assets/microphone.svg" alt=""><span><strong>录音棚</strong><small>有灵感了，先录下来</small></span><b aria-hidden="true">↗</b></button>
-        <button class="tool-tile" id="learnHarmony"><img src="assets/notes.svg" alt=""><span><strong>学和声</strong><small>每日一个和声小技巧</small></span><b aria-hidden="true">↗</b></button>
+        <button class="tool-tile" id="freeSing"><img src="assets/microphone.svg" alt=""><span><strong>清唱录音</strong><small>没有伴奏，也能留下灵感</small></span><b aria-hidden="true">↗</b></button>
+        <button class="tool-tile" id="learnHarmony"><img src="assets/notes.svg" alt=""><span><strong>乐理知识</strong><small>换个主题，记下你的理解</small></span><b aria-hidden="true">↗</b></button>
       </nav>
       <section class="retro-window diary-window" aria-labelledby="diaryTitle">
         <div class="window-bar rose-bar"><h2 id="diaryTitle"><img src="assets/diary.svg" alt="">和声日记</h2><div class="diary-bar-actions"><span class="window-note">一点点，唱成自己的故事</span><button class="bar-link" id="openRecordings">我的录音 ↗</button></div></div>
@@ -106,7 +93,7 @@ body[data-page="1"] .companion{border-color:#49604f;background:#1a2722;margin-to
         <div class="mini-albums"><button data-album="0"><img src="assets/cover-coast.svg" alt=""><span><span class="album-title">Coastline <em class="new-badge" aria-label="新推荐">NEW</em></span><small>海边的灵感</small></span><b aria-hidden="true">↗</b></button><button data-album="3"><img src="assets/cover-amber.svg" alt=""><span><span class="album-title">Amber Hours <em class="new-badge" aria-label="新推荐">NEW</em></span><small>留一点暖意</small></span><b aria-hidden="true">↗</b></button><button data-album="4"><img src="assets/cover-night.svg" alt=""><span><span class="album-title">Blue Hour <em class="new-badge" aria-label="新推荐">NEW</em></span><small>把夜色唱轻</small></span><b aria-hidden="true">↗</b></button></div>
         <p class="recommendation-note">封面灵感 · 暂无可唱伴奏</p>
       </section>
-      <p class="home-kind-note"><img src="assets/heart.svg" alt="">有声音，就有和声。</p>
+      <div class="player-decoration home-companion"><img class="pixel-art" src="assets/companion-idle.png" alt="小满"><span>我是小满，第一句交给你。</span></div>
     </aside>
   </div>
 </section>
@@ -225,12 +212,12 @@ body[data-page="1"] .companion{border-color:#49604f;background:#1a2722;margin-to
 [04:12.30]I go back to December all the time
 [04:22.40]All the time
 </script><dialog id="harmonyLesson" aria-labelledby="lessonTitle">
-<div class="dialog-bar"><h2 id="lessonTitle">今日和声小技巧</h2><button class="dialog-close" data-close-lesson aria-label="关闭和声小课">×</button></div>
-<div class="dialog-body"><article class="daily-tip" aria-labelledby="dailyTipTitle"><span class="daily-tip-date" id="dailyTipDate"></span><h3 id="dailyTipTitle">让和声轻一点</h3><p id="dailyTipBody">先听清自己的声音，再慢慢加入和声。</p></article><ol class="lesson-list">
-<li><div><strong>先唱自己的旋律</strong><span>选一首伴奏，戴上耳机，录下想唱的片段。</span></div></li>
-<li><div><strong>给喜欢的地方加一点陪伴</strong><span>唱的时候按住「标记和声」，也可以录完再点亮歌词。</span></div></li>
-<li><div><strong>让和声轻一点</strong><span>生成后先听合唱，再把和声音量慢慢调低，让你的声音站在前面。</span></div></li>
-</ol><p>不用一次唱好。慢慢来，我们一起。</p><div class="lesson-actions"><button data-close-lesson>知道了</button><button id="lessonDemo" class="primary">用示例试试 →</button></div></div>
+<div class="dialog-bar"><h2 id="lessonTitle">乐理知识</h2><button class="dialog-close" id="closeTheory" aria-label="关闭乐理知识">×</button></div>
+<div class="theory-body"><p class="theory-welcome">听懂一点，下一次就更会唱一点。</p><nav id="theoryTopics" aria-label="乐理主题"></nav>
+<article class="theory-lesson" id="theoryArticle" tabindex="-1" aria-labelledby="theoryTitle"><span id="theoryCount"></span><h3 id="theoryTitle"></h3><p id="theoryExplanation"></p><div class="theory-example"><span>举个例子</span><p id="theoryExample"></p></div><p id="theoryTry"></p></article>
+<div class="theory-switch"><button id="theoryPrev">← 上一篇</button><span id="theoryPosition"></span><button id="theoryNext">下一篇 →</button></div>
+<section class="theory-notebook" aria-labelledby="noteTitle"><div><label id="noteTitle" for="theoryNote">我的理解</label><span id="noteStatus" role="status"></span></div><textarea id="theoryNote" maxlength="5000" rows="3" placeholder="这次听懂了什么？记下一个自己的例子…"></textarea><div class="note-footer"><small>每篇单独记录 · 仅保存在此浏览器</small><button id="exportTheoryNotes">导出笔记 ↓</button></div></section>
+<div class="theory-bottom"><span>想试试？回到唱歌流程，就能用上。</span><button id="doneTheory">回到刚才 →</button></div></div>
 </dialog><div id="pointerGlow" aria-hidden="true"></div>
 <script src="diary.js"></script>
 <script src="mic-meter.js"></script>
@@ -238,4 +225,4 @@ body[data-page="1"] .companion{border-color:#49604f;background:#1a2722;margin-to
 <script src="harmony-rules.js"></script>
 <script src="audio-engine.js"></script>
 <script src="app.js"></script>
-<script src="home.js"></script><script src="story.js"></script><script src="guide.js"></script></body></html>
+<script src="home.js"></script><script src="story.js"></script><script src="guide.js"></script><script src="learning.js"></script></body></html>
