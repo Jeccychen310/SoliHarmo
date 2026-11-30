@@ -1,4 +1,4 @@
-import '../library-core.js';
+import '../web/library-core.js';
 const core=globalThis.SoliLibrary;
 export const LIMITS={audio:32*1024*1024,cover:8*1024*1024,lyrics:512*1024,json:768*1024};
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});

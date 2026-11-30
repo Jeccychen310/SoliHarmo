@@ -8,7 +8,7 @@
   "scripts": {
     "build": "node scripts/build-cloud.mjs",
     "validate": "node scripts/validate-cloud.mjs",
-    "test": "node --test tests/learning-notes.test.cjs tests/diary.test.cjs tests/cloud.test.mjs tests/mic-meter.test.cjs tests/harmony-lyrics.test.cjs tests/harmony-selection.test.cjs tests/preset-songs.test.cjs tests/harmony-rules.test.cjs tests/noise-engine.test.cjs tests/pitch-engine.test.cjs tests/audio-pipeline.test.cjs tests/library.test.mjs",
+    "test": "node --test tests/learning-notes.test.cjs tests/diary.test.cjs tests/cloud.test.mjs tests/mic-meter.test.cjs tests/harmony-lyrics.test.cjs tests/harmony-selection.test.cjs tests/preset-songs.test.cjs tests/harmony-rules.test.cjs tests/noise-engine.test.cjs tests/pitch-engine.test.cjs tests/audio-pipeline.test.cjs tests/voice-humanizer.test.cjs tests/library.test.mjs",
     "dev": "node scripts/preview-library.mjs"
   }
 }

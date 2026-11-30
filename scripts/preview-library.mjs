@@ -12,7 +12,7 @@ const server=createServer(async(req,res)=>{
  try{
  const url=new URL(req.url,'http://127.0.0.1:8792'),path=decodeURIComponent(url.pathname),name=path==='/'?'index.html':path.slice(1);
  if(allowed.has(name)&&['GET','HEAD'].includes(req.method)){
-  const bytes=await readFile(resolve(projectRoot,name)),type=mime[name.slice(name.lastIndexOf('.'))]||'application/octet-stream';res.writeHead(200,{'Content-Type':type,'Content-Length':bytes.length,'Cache-Control':'no-store'});res.end(req.method==='HEAD'?null:bytes);return;
+  const bytes=await readFile(resolve(projectRoot,'web',name)),type=mime[name.slice(name.lastIndexOf('.'))]||'application/octet-stream';res.writeHead(200,{'Content-Type':type,'Content-Length':bytes.length,'Cache-Control':'no-store'});res.end(req.method==='HEAD'?null:bytes);return;
  }
  const headers=new Headers();for(const [key,value] of Object.entries(req.headers))if(value)headers.set(key,Array.isArray(value)?value.join(','):value);
  // Only this loopback preview supplies the local test identity. Production trusts Sites identity.

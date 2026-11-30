@@ -1,5 +1,5 @@
 const test=require('node:test');const assert=require('node:assert/strict');
-const {createNotebook,topics}=require('../learning.js');
+const {createNotebook,topics}=require('../web/learning.js');
 const memory=()=>{let v=null;return{getItem:()=>v,setItem:(k,value)=>v=value}};
 test('notes survive reload independently for each music topic',()=>{const s=memory(),n=createNotebook(s);assert.equal(n.set('thirds','C 到 E；换主题不丢'),true);n.set('sixths','高六度随调性变化');const reload=createNotebook(s);assert.equal(reload.get('thirds'),'C 到 E；换主题不丢');assert.equal(reload.get('sixths'),'高六度随调性变化');reload.set('thirds','');assert.equal(createNotebook(s).get('thirds'),'');assert.equal(createNotebook(s).get('sixths'),'高六度随调性变化')});
 test('unavailable storage preserves the unsaved text for export',()=>{const n=createNotebook({getItem(){throw Error('blocked')},setItem(){throw Error('quota')}});assert.equal(n.readFailed,true);assert.equal(n.set('intervals','要留下的笔记'),false);assert.equal(n.get('intervals'),'要留下的笔记');assert.equal(n.all().intervals,'要留下的笔记')});

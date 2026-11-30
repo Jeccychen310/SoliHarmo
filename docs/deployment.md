@@ -27,4 +27,4 @@ npm run validate
 
 管理员通过 Sites 环境变量 `LIBRARY_ADMIN_IDS` 或 `LIBRARY_ADMIN_EMAILS` 配置。不要将实际账号和密钥写进源码、浏览器脚本或 manifest。
 
-完整导入与运维说明见 [LIBRARY.md](LIBRARY.md)。
+完整导入与运维说明见 [library.md](library.md)。

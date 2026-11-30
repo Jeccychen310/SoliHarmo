@@ -1,9 +1,9 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const pipeline = require('../audio-pipeline.js');
-const bridge = require('../audio-engine.js');
-const rules = require('../harmony-rules.js');
+const pipeline = require('../web/audio-pipeline.js');
+const bridge = require('../web/audio-engine.js');
+const rules = require('../web/harmony-rules.js');
 const C = {root: 0, mode: 'major'};
 
 function fixture(settings = {}) {

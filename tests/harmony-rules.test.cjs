@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const rules = require('../harmony-rules.js');
+const rules = require('../web/harmony-rules.js');
 const C = {root: 0, mode: 'major'};
 const A = {root: 9, mode: 'minor'};
 const mod = n => ((n % 12) + 12) % 12;

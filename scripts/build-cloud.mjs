@@ -3,12 +3,13 @@ import { resolve, dirname, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+export const WEB_DIR = 'web';
 export const PUBLIC_FILES = [
   'index.html', 'theme.css', 'workflow.css', 'app.js', 'home.js', 'diary.js',
   'asr-worker.js', 'mic-meter.js', 'harmony-lyrics.js',
-  'audio-engine.js', 'audio-worker.js', 'audio-pipeline.js',
+  'audio-engine.js', 'audio-worker.js', 'audio-pipeline.js', 'voice-humanizer.js',
   'harmony-rules.js', 'noise-engine.js', 'pitch-engine.js',
-  'story.js', 'story.css', 'guide.js', 'guide.css', 'learning.js', 'learning.css', 'discovery.js', 'discovery.css', 'product.html', 'product.md', 'flow.html',
+  'story.js', 'story.css', 'xiaoman.js', 'xiaoman.css', 'guide.js', 'guide.css', 'learning.js', 'learning.css', 'discovery.js', 'discovery.css', 'product.html', 'product.md', 'flow.html',
   'library-core.js', 'library-admin.html', 'library-admin.js', 'library-admin.css', 'catalog.js',
 ];
 // Ship only these pinned engines and their notices; vendor/ is not a public directory wildcard.
@@ -23,12 +24,12 @@ export const PUBLIC_VENDOR_FILES = [
 ];
 export const PUBLIC_ASSET_NAME = /^[a-z0-9-]+\.(?:svg|png|jpg|lrc|m4a|mp3|wav|ogg|flac)$/;
 export const CLOUD_STATUS = Object.freeze({
-  app: 'duet-studio-pixel', hosting: 'cloud-worker', audioProcessing: 'browser', recordingStorage: 'browser', catalogStorage: 'cloud',
+  app: 'soliharmo', hosting: 'cloud-worker', audioProcessing: 'browser', recordingStorage: 'browser', catalogStorage: 'cloud',
   harmonizer: false, lyrics: false, cloudLyrics: false, decode: false,
 });
 
 export async function publicFiles(root = projectRoot) {
-  const assets = (await readdir(resolve(root, 'assets'), { withFileTypes: true }))
+  const assets = (await readdir(resolve(root, WEB_DIR, 'assets'), { withFileTypes: true }))
     .filter(entry => entry.isFile() && PUBLIC_ASSET_NAME.test(entry.name))
     .map(entry => `assets/${entry.name}`).sort();
   return [...PUBLIC_FILES, ...PUBLIC_VENDOR_FILES, ...assets];
@@ -60,12 +61,12 @@ export async function buildCloud(root = projectRoot, out = resolve(root, 'dist')
   for (const file of files) {
     const destination = resolve(client, file);
     await mkdir(dirname(destination), {recursive: true});
-    await copyFile(resolve(root, file), destination);
+    await copyFile(resolve(root, WEB_DIR, file), destination);
     bytes += (await lstat(resolve(client, file))).size;
   }
   await copyFile(resolve(root, 'worker/index.js'), resolve(out, 'server/index.js'));
-  await writeFile(resolve(out, 'server/library.js'), (await readFile(resolve(root, 'worker/library.js'), 'utf8')).replace("import '../library-core.js'", "import './library-core.js'"));
-  await copyFile(resolve(root, 'library-core.js'), resolve(out, 'server/library-core.js'));
+  await writeFile(resolve(out, 'server/library.js'), (await readFile(resolve(root, 'worker/library.js'), 'utf8')).replace("import '../web/library-core.js'", "import './library-core.js'"));
+  await copyFile(resolve(root, WEB_DIR, 'library-core.js'), resolve(out, 'server/library-core.js'));
   await writeFile(resolve(out, '.openai/hosting.json'), manifestText);
   return {kind: 'worker', assets: files.length, bytes, client};
 }

@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {parse, forTake} = require('../harmony-lyrics.js');
+const {parse, forTake} = require('../web/harmony-lyrics.js');
 
 test('parses multiple timestamps, global positive offset and chronological order', () => {
   const rows = parse('\uFEFF[ar:Artist]\r\n[00:20.50][00:05.025]I’m still here, 等你。\r\n[00:10:2]Another line\r\n[offset:+1250]');
@@ -91,7 +91,7 @@ test('mapping does not mutate source order or content and rejects invalid take r
   assert.deepEqual(forTake(null, 0, 10, 40), []);
 });
 
-const {forTakeTokens,selectTokens,retime}=require('../harmony-lyrics.js');
+const {forTakeTokens,selectTokens,retime}=require('../web/harmony-lyrics.js');
 test('word selection preserves original punctuation, apostrophes and spacing',()=>{
  const text="我知道， don't leave me!";
  const [p]=forTakeTokens(parse('[00:10]'+text+'\n[00:16]'),10,6,30);

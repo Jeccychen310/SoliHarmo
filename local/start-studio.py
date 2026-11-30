@@ -13,7 +13,7 @@ import webbrowser
 ROOT = Path(__file__).resolve().parent
 if sys.version_info < (3, 9):
     raise SystemExit('需要 Python 3.9 或更新版本。')
-port_file = ROOT / '.studio-port'
+port_file = ROOT.parent / '.studio-port'
 try:
     remembered = port_file.read_text().strip()
 except OSError:
@@ -26,7 +26,7 @@ for port in range(requested, requested + 20):
         except OSError:
             try:
                 with urllib.request.urlopen(f'http://127.0.0.1:{port}/api/status', timeout=1) as response:
-                    if json.load(response).get('app') == 'duet-studio-pixel':
+                    if json.load(response).get('app') == 'soliharmo':
                         webbrowser.open(f'http://127.0.0.1:{port}/')
                         raise SystemExit(0)
             except (OSError, ValueError):

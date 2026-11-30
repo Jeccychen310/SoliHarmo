@@ -4,10 +4,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const lyrics = require('../harmony-lyrics.js');
+const lyrics = require('../web/harmony-lyrics.js');
 
 // Execute the actual application functions, replacing only browser/audio I/O.
-const source = fs.readFileSync(path.join(__dirname, '../app.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../web/app.js'), 'utf8');
 function section(start, end) {
   const from = source.indexOf(start), to = source.indexOf(end, from + start.length);
   if (from < 0 || to < 0) throw new Error(`Missing application section: ${start}`);

@@ -1,78 +1,124 @@
-# SoliHarmo · 把独唱，唱成有回应的歌
+<div align="center">
 
-Soli 的声部灵感，遇见取自 harmony 的 Harmo。录下自己的原声，选择另一条旋律何时加入；每一个声部都从你出发。名字来历和乐理说明见站内「产品手记」。
+<img src="web/assets/logo.svg" width="64" alt="SoliHarmo logo">
 
-低饱和像素风版本：浅灰格子背景、复古窗口、柔和鼠标光效。首页以左侧唱歌操作为主，右侧保留小幅推荐，下方是随真实录音成长的和声日记。
+# SoliHarmo
 
-## 云端曲库工作台
+### 独唱出发，和声相遇
 
-网站新增 `/admin/library`：批量导入伴奏、LRC、封面，自动匹配缺少的素材，试听校准后发布到公共曲库。使用网站所有者的 ChatGPT 账号登录。操作与存储说明见 [LIBRARY.md](LIBRARY.md)。个人录音继续仅保存在用户自己的浏览器。
+录下自己的声音，选好另一条旋律在哪个字加入，<br>让同一种音色陪自己合唱。
 
-## 打开录音室
+[![在线体验](https://img.shields.io/badge/在线体验-打开录音室-7c8fb5?style=for-the-badge)](https://rayford295.github.io/SoliHarmo/)
 
-需要 Python 3.9 或更新版本，推荐使用桌面 Chrome。
+[![Deploy](https://img.shields.io/github/actions/workflow/status/rayford295/SoliHarmo/pages.yml?label=部署&style=flat-square&color=8fb5a6)](https://github.com/rayford295/SoliHarmo/actions/workflows/pages.yml)
+![Tests](https://img.shields.io/badge/测试-122_通过-8fb5a6?style=flat-square)
+![No dependencies](https://img.shields.io/badge/npm_依赖-0-c9a0c4?style=flat-square)
+![In browser](https://img.shields.io/badge/人声-不离开浏览器-d9a3bd?style=flat-square)
 
-- macOS：解压完整文件夹，双击「启动录音室.command」。也可在该文件夹中运行 `python3 start-studio.py`。
-- Windows：双击 `start-windows.bat`。
-- Linux：在该文件夹中运行 `python3 start-studio.py`。
+[使用说明](docs/user-guide.md) · [和声引擎](docs/audio-engine.md) · [产品手记](web/product.md) · [路线图](#路线图)
 
-启动器会自动打开本机网页，不安装依赖。保留运行窗口，按 Ctrl+C 可结束服务。优先使用端口 8000，端口被占用时自动选择并记住可用端口；再次启动会复用已打开的录音室。
+<br>
 
-请通过启动器打开完整项目。仅双击 HTML 可能受浏览器麦克风、音频文件和本地存储策略限制。
+<img src="docs/images/home.png" width="860" alt="SoliHarmo 首页">
 
-## 从这里开始
+</div>
 
-1. 「选伴奏」支持音频文件，也可以拖入伴奏；「录音棚」可以清唱。内置《兜圈》《我知道》和 Back to December 的伴奏及歌词可直接试唱。
-2. 点击录音按钮后按浏览器提示授权麦克风。「我的声音」音量柱会随真实麦克风输入起伏，并提示声音偏轻或音量过高；停止录音后停止监测。单次最长 90 秒。建议戴耳机，避免伴奏进入麦克风。
-3. 录完选择「整首和声」（这次完整录音）或「部分和声」。部分和声显示刚唱过的 LRC 原词，支持中文逐字、英文单词、多选和连选，也能选全句。录音时的标记预选相交字词。普通 LRC 的字词时间为均分估算，需试听校准；有效逐字 LRC 使用内嵌时间。
-4. 试听合唱，分别调整伴奏、人声、上下和声的音量，下载原声、歌词或双声道合唱 WAV。
+<br>
 
-「20 秒，看懂怎么玩」里的「用示例试试」使用预录示例，不开麦也能体验加和声、试听、混音和导出。《后来》《江南》《晴天》《小幸运》《遇见》可直接清唱，暂未内置伴奏和歌词。首页推荐榜单为编辑精选，不伪造热度数据。
+## 认识小满
 
-## 和声日记与我的曲库
+<table>
+<tr>
+<td width="300" align="center"><img src="docs/images/xiaoman.gif" width="280" alt="小满在摇头晃脑"></td>
+<td>
 
-- 「录下的歌」按每次成功录音计数，同一首歌录两次会计为两条录音；示例播放不计入。
-- 「唱过的时光」累计真实录制时长；「开口的日子」和「连续在唱」按本地日期统计。
-- 日期格展示最近 13 周，每个格子代表一天，深浅表示录制时长；跨午夜的录音会分配到对应日期，不重复计算录音条数。
-- 「我的曲库」打开本地录音；「和声日记」里的「我的录音」可以回听与下载已保存的原始录音。统计存在本浏览器的 localStorage，音频存在 IndexedDB。不会填入虚构历史数据。
-- 请使用同一个浏览器和启动地址。切换浏览器或端口会使用独立存储；清理站点数据会移除记录。存储不可用或空间不足时会给出提示，仍可从当前流程下载原声。
+小满是 SoliHarmo 的陪唱女孩。她听你唱第一句，帮你安排另一条旋律，再陪你听一遍。她不替你唱，也不评判唱得好不好。
 
-## LRC 歌词与和声
+- **待机时**摇头晃脑，隔几秒自己小跳或歪头
+- **你移动鼠标时**她会朝那边看
+- **你录音时**她安静地听，声音大了会冒星光
+- **合唱时**她跟着摆动，飘出音符
 
-加和声页保留原 LRC 的完整句子，支持单字、单词和连续范围。普通 LRC 没有逐字时间，先按原句区间均分估算并明确标注；支持有效的 <分:秒> 逐字 LRC 时间戳。点击字词后可试听原声范围，在本句的录音范围内微调秒数，或恢复原时间。不做语音识别或按停顿重新分句。选择区间会裁剪到实际录音起止位置；句子跨越录音边界时仍保留完整原文，和声只处理录到的部分。带时间戳的空白行可作为前句结束边界。
+想让她安静，点一下「静静陪伴」。
 
-没有 LRC 或录音区间内没有歌词时，仍可用「整首和声」处理本次录音；「部分和声」提示导入匹配的 LRC。TXT 仍可在录歌页手动跟唱，但不生成猜测时间的选段。导入歌词只改变范围标记，和声音频始终从录下的原声生成。
+</td>
+</tr>
+</table>
 
-本地和声是人声变调与处理，并非新的人声合成模型。原项目的可选 `HARMONIZER_URL`、`HARMONIZER_VOICE` 模型接入仍保留；配置并使用外部和声服务时，相关音频会发送给对应服务。此流程不会加载识别模型或发送歌词识别请求。
+## 它能做什么
 
-## 文件结构
+<table>
+<tr>
+<td width="33%" valign="top"><h3>🎤 录下原声</h3>上传伴奏、选内置歌曲或直接清唱，单次最长 90 秒。</td>
+<td width="33%" valign="top"><h3>🎼 指定和声位置</h3>整首加和声，或按 LRC 歌词逐字、逐词、逐句选择。</td>
+<td width="33%" valign="top"><h3>🎚️ 三种音程</h3>低三度、高三度、高六度，按调性和手动和弦取音。</td>
+</tr>
+<tr>
+<td valign="top"><h3>🫧 像第二遍演唱</h3>和声晚十几毫秒进入，音高轻微起伏，不是锁死的复制品。</td>
+<td valign="top"><h3>🎧 四轨混音</h3>伴奏、人声、上下和声分别调音量，导出合唱 WAV。</td>
+<td valign="top"><h3>📔 和声日记</h3>录音次数、时长和连续天数，全部存在自己的浏览器。</td>
+</tr>
+</table>
 
-- `index.html`：页面结构与内置音频、歌词。
-- `theme.css`：公共配色、格子背景、首页、弹窗与光效。
-- `workflow.css`：选歌、录音、加和声、试听、混音的统一样式。
-- `app.js`：原录音和音频处理流程，以及日记接入。
-- `harmony-lyrics.js`：LRC 解析、字词时间估算 / 逐字时间、手动校准与录音区间映射。
-- `home.js`：首页操作与鼠标光效。
-- `diary.js`：日记统计、本地保存与曲库。
-- `assets/`：原创像素 SVG 插画。
-- `server.py`、`start-studio.py`：本机服务与快速启动器。
-- `tests/diary.test.cjs`：日记统计回归测试，运行 `node --test tests/diary.test.cjs`。
+所有音频处理都在浏览器里完成：人声不上传，也没有后端推理服务。
 
-## 已验证范围
+## 快速开始
 
-完成桌面和手机布局检查，以及免麦示例 → 选和声 → 生成 → 试听 → 四轨混音 → 合唱 WAV 生成流程；检查曲库空状态、推荐切换、音量与静音、日记不计入示例。日记测试覆盖重复记录、跨日、连续天数、时区与夏令时、日历、存储失败等。
+本机运行需要 Python 3.9 以上，推荐桌面 Chrome，戴耳机录音。
 
-未实际采集设备麦克风或验证外部模型服务；首次真人录音仍需你授权并确认设备输入正常。
+```sh
+git clone https://github.com/rayford295/SoliHarmo.git
+cd SoliHarmo
+python3 local/start-studio.py
+```
 
-### 内置《我知道》
+macOS 可以双击 `启动录音室.command`，Windows 可以双击 `start-windows.bat`。启动器会自动打开网页，不安装任何依赖。
 
-「热门曲库」可直接选择 BY2《我知道》。使用提供的原始 M4A 伴奏（约 4:54），不转码、不裁剪；原始文件保存在 `assets/wo-zhidao.m4a`，LRC 保存在 `assets/wo-zhidao.lrc`。当前提供的歌词最后一个时间戳是 2:20.40，后半段待补充，页面会提示；未虚构或重新识别歌词。录唱页可点击原词定位，录完可按原词的字词或整句选择和声。Back to December 保留在曲库中。
+## 和声是怎么生成的
 
-内置歌曲通过 `app.js` 的 `builtInSongs` 绑定伴奏、歌词及显示信息。上传的同名文件不会自动套用内置歌词。两项资源加载、音频解码成功后才切换歌曲，失败时保留当前录音。
+```
+原声 ─► 轻度降噪 ─► 音高与调性分析 ─► 共振峰保护移调 ─► 按所选字词加入 ─► 人味润色 ─► 混音
+        RNNoise      harmony-rules     Signalsmith Stretch    LRC 时间轴      voice-humanizer
+```
 
+和声是对你自己录音的变调处理，不是另一个人声合成模型。细节和已知局限见 [docs/audio-engine.md](docs/audio-engine.md)。
 
-### 内置《兜圈》
+## 仓库结构
 
-首页「热门日推」可直接试唱林宥嘉《兜圈》，「热门曲库」保留全部 3 首可唱歌曲。伴奏原文件为 `assets/dou-quan.m4a`（约 4:04），歌词为 `assets/dou-quan.lrc`。只去除消息中的 Markdown 加粗标记和换行分隔符，保留原词、原时间戳及专辑信息。录唱时点击歌词可以定位，录完可按对应原词的字词或整句选择和声。
+```
+web/        网页本体：页面、样式、脚本、插画和内置歌曲（部署时原样发布）
+worker/     云端入口：公共曲库 API 和曲库工作台
+local/      本机服务和启动器（Python）
+scripts/    构建、校验和本地预览脚本
+drizzle/    曲库数据库迁移
+tests/      122 个回归测试
+docs/       使用说明、引擎、部署、曲库和插画文档
+```
 
-公开站点采用独立静态资源加载，原始音频不再嵌入云端 Worker 代码包，后续可继续扩充曲库。原有 Python 本机服务及浏览器内音频处理保持不变。
+<details>
+<summary>开发与部署</summary>
+
+需要 Node.js 22.13 以上，没有 npm 依赖。
+
+```sh
+npm test            # 运行全部测试
+npm run build       # 生成 dist/client 和 dist/server
+npm run validate    # 校验构建产物与公开文件白名单
+npm run dev         # 本地预览曲库工作台
+```
+
+线上站是 Cloudflare Worker 加静态资源，曲库元数据存 D1，伴奏和封面存 R2。部署说明见 [docs/deployment.md](docs/deployment.md)，曲库工作台见 [docs/library.md](docs/library.md)，插画来源见 [docs/artwork.md](docs/artwork.md)。
+
+</details>
+
+## 路线图
+
+- [x] 和声更像第二遍演唱：每个声部晚 16 到 27 毫秒进入，音高有不到 15 音分的缓慢起伏
+- [x] 和声更干净：削掉移调带来的低频浑浊和刺耳的高频，主唱保持最清楚
+- [x] 小满不用点击也会动：摇头晃脑、小跳、歪头，跟着鼠标看，随状态飘出音符和花瓣
+- [ ] 更像自己的音色：现在靠共振峰保护，下一步评估音色模型
+- [ ] 小满的新立绘和口型
+
+## 致谢
+
+降噪使用 [RNNoise](https://github.com/xiph/rnnoise)，移调使用 [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch/)。两者的许可文件保存在 `web/vendor/`。

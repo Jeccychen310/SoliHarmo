@@ -1,7 +1,7 @@
 /* Public cloud entrypoint. Audio processing and recording storage remain in the browser. */
 import { libraryAPI } from './library.js';
 const STATUS = Object.freeze({
-  app: 'duet-studio-pixel',
+  app: 'soliharmo',
   hosting: 'cloud-worker',
   audioProcessing: 'browser',
   recordingStorage: 'browser',
