@@ -1,0 +1,47 @@
+name: Import studio source
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/import-source.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Restore and verify reviewed project source
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import base64, hashlib, io, zipfile
+          root = Path.cwd()
+          parts = sorted(Path('.source-upload').glob('part-*.b64'))
+          if not parts:
+              print('Source already imported')
+          else:
+              data = base64.b64decode(''.join(p.read_text().strip() for p in parts), validate=True)
+              assert hashlib.sha256(data).hexdigest() == 'e47348eef92d7f91598b1ee5d5eddce8356eb1680c958ba0df2e31a439bd21a6', 'Source checksum mismatch'
+              with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                  for entry in archive.infolist():
+                      target = (root / entry.filename).resolve()
+                      assert target.is_relative_to(root) and '.git' not in Path(entry.filename).parts
+                  archive.extractall(root)
+              (root / '启动录音室.command').chmod(0o755)
+          PYCODE
+      - name: Test and build
+        run: |
+          npm test
+          npm run build
+          npm run validate
+      - name: Commit expanded source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -d .source-upload ]; then git rm -r .source-upload; fi
+          git add --all
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Import complete pixel studio source and cloud backend"
+          git push origin HEAD:main
