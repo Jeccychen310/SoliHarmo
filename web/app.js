@@ -90,7 +90,7 @@ async function modelShift(input,signal=engineJob.signal){
 }
 function engineOptions(){
  const key=$('harmonyKey').value;
- return {sampleRate,denoise:$('gentleNoise').checked,formantPreserve:$('preserveFormants').checked,
+ return {sampleRate,denoise:$('gentleNoise').checked,formantPreserve:$('preserveFormants').checked,humanize:$('harmonyFeel')?.value||'natural',
   voices:[...document.querySelectorAll('[name="harmonyVoice"]:checked')].map(e=>e.value),
   key:key==='auto'?undefined:{root:Number(key),mode:$('harmonyMode').value},chordText:$('harmonyChords').value,takeStart};
 }

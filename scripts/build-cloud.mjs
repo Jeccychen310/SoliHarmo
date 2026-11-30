@@ -9,7 +9,7 @@ export const PUBLIC_FILES = [
   'asr-worker.js', 'mic-meter.js', 'harmony-lyrics.js',
   'audio-engine.js', 'audio-worker.js', 'audio-pipeline.js', 'voice-humanizer.js',
   'harmony-rules.js', 'noise-engine.js', 'pitch-engine.js',
-  'story.js', 'story.css', 'xiaoman.js', 'xiaoman.css', 'guide.js', 'guide.css', 'learning.js', 'learning.css', 'discovery.js', 'discovery.css', 'product.html', 'product.md', 'flow.html',
+  'story.js', 'story.css', 'xiaoman.js', 'xiaoman.css', 'tempo.js', 'studio-extras.js', 'manifest.webmanifest', 'guide.js', 'guide.css', 'learning.js', 'learning.css', 'discovery.js', 'discovery.css', 'product.html', 'product.md', 'flow.html',
   'library-core.js', 'library-admin.html', 'library-admin.js', 'library-admin.css', 'catalog.js',
 ];
 // Ship only these pinned engines and their notices; vendor/ is not a public directory wildcard.

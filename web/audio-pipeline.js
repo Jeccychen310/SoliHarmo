@@ -117,11 +117,15 @@
           if (!(rendered instanceof Float32Array) || rendered.length !== voice.length) throw new Error('移调引擎返回的音频长度不正确。');
           let data = applyGain(rendered, plan.points, sampleRate, signal);
           // A second take is never sample-locked to the lead: enter late, drift a little.
-          if (options.humanize !== false) {
-            data = dependency(supplied, 'humanizer', 'StudioVoiceHumanizer', './voice-humanizer.js').process(data, {sampleRate, voice: id, signal});
+          // `dry` keeps the unprocessed harmony so the mixer can compare the two.
+          let dry;
+          if (options.humanize !== false && options.humanize !== 'off') {
+            dry = data;
+            data = dependency(supplied, 'humanizer', 'StudioVoiceHumanizer', './voice-humanizer.js').process(data, {sampleRate, voice: id, signal,
+              feel: typeof options.humanize === 'string' ? options.humanize : 'natural'});
             if (!(data instanceof Float32Array) || data.length !== voice.length) throw new Error('和声润色返回的音频长度不正确。');
           }
-          tracks.push({id, label: labels[id], data, on: true});
+          tracks.push(dry ? {id, label: labels[id], data, dry, on: true} : {id, label: labels[id], data, on: true});
         }
       } finally { engine.dispose(); }
       report('和声就绪', 1);

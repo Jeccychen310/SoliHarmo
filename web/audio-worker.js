@@ -15,7 +15,7 @@ self.onmessage = async ({data}) => {
       ...data.options,
       onProgress: progress => self.postMessage({type: 'progress', ...progress})
     });
-    const transfers = [...new Set([result.voice.buffer, ...result.tracks.map(track => track.data.buffer)])];
+    const transfers = [...new Set([result.voice.buffer, ...result.tracks.flatMap(track => track.dry ? [track.data.buffer, track.dry.buffer] : [track.data.buffer])])];
     self.postMessage({type: 'result', result}, transfers);
   } catch (error) {
     self.postMessage({type: 'error', error: {name: error?.name || 'Error', message: error?.message || '音频处理失败，请重试。'}});
