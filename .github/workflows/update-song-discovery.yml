@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
-      - name: Apply checksum verified branding update
+      - name: Apply verified source and uploaded artwork
         shell: python
         run: |
           import base64, hashlib, json, os, subprocess, urllib.request, tarfile, io
@@ -42,7 +42,7 @@ jobs:
                   html=html.replace(old,new)
               Path('index.html').write_text(html)
               for name in ['assets/cover-dou-quan-painted.jpg', 'assets/cover-houlai.jpg', 'assets/cover-jiangnan.jpg', 'assets/cover-wo-zhidao-painted.jpg']:
-                  data=urllib.request.urlopen('https://soliharmo.juicythyme6.chatgpt.site/'+name,timeout=60).read()
+                  data=base64.b64decode(Path('.github/artwork/'+Path(name).name+'.b64').read_bytes())
                   assert hashlib.sha256(data).hexdigest()==after[name], 'Artwork checksum mismatch'
                   target=Path(name);target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
               assert all(digest(f)==v for f,v in after.items()), 'Patched file checksum mismatch'
