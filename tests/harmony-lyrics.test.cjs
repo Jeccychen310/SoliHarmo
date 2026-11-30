@@ -90,3 +90,40 @@ test('mapping does not mutate source order or content and rejects invalid take r
   assert.deepEqual(forTake(rows, NaN, 10, 40), []);
   assert.deepEqual(forTake(null, 0, 10, 40), []);
 });
+
+const {forTakeTokens,selectTokens,retime}=require('../harmony-lyrics.js');
+test('word selection preserves original punctuation, apostrophes and spacing',()=>{
+ const text="我知道， don't leave me!";
+ const [p]=forTakeTokens(parse('[00:10]'+text+'\n[00:16]'),10,6,30);
+ assert.deepEqual(p.words.map(w=>w.t),['我','知','道',"don't",'leave','me']);
+ assert.equal(p.words.map(w=>w.prefix+w.t+w.suffix).join(''),text);
+ assert.deepEqual(p.words.map(w=>[w.a,w.b]),[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]]);
+ assert.ok(p.words.every(w=>w.timing==='estimated'));
+});
+test('clipped takes keep unavailable words visible without stretching the other word times',()=>{
+ const [p]=forTakeTokens(parse('[00:10]一二三四五\n[00:20]'),14,3,30);
+ assert.deepEqual(p.words.map(w=>[w.a,w.b,w.available]),[[0,0,false],[0,0,false],[0,2,true],[2,3,true],[3,3,false]]);
+ selectTokens([p],0,4,true);
+ assert.deepEqual(p.words.map(w=>w.on),[false,false,true,true,false]);
+});
+test('enhanced LRC word timestamps and offset take precedence over estimates',()=>{
+ const rows=parse('[offset:500]\n[00:10]<00:10>我<00:11.25>知<00:13>道<00:15>\n[00:17]');
+ const [p]=forTakeTokens(rows,10.5,8,30);
+ assert.deepEqual(p.words.map(w=>[w.t,w.a,w.b,w.timing]),[['我',0,1.25,'lrc'],['知',1.25,3,'lrc'],['道',3,5,'lrc']]);
+});
+test('invalid enhanced timestamps fall back to explicitly estimated times',()=>{
+ const [p]=forTakeTokens(parse('[00:10]<00:12>你<00:11>好\n[00:14]'),10,4,30);
+ assert.ok(p.words.every(w=>w.timing==='estimated'));
+});
+test('manual correction rejects empty, reversed and out-of-line ranges without mutation',()=>{
+ const [p]=forTakeTokens(parse('[00:10]我知道\n[00:16]'),10,6,30),w=p.words[1],before={...p.words[1]};
+ for(const [a,b] of [[NaN,2],[2,1],[-1,2],[1,7],[2,2.001]])assert.equal(retime(w,a,b,p.a,p.b),false);
+ assert.deepEqual(w,before);
+ assert.equal(retime(w,1.8,3.9,p.a,p.b),true);assert.equal(w.timing,'manual');
+});
+test('range selection is reversible, supports backwards ranges and does not alter timestamps',()=>{
+ const list=forTakeTokens(parse('[00:10]一二三四\n[00:14]'),10,4,30);
+ selectTokens(list,3,1,true);assert.deepEqual(list[0].words.map(w=>w.on),[false,true,true,true]);
+ selectTokens(list,2,3,false);assert.deepEqual(list[0].words.map(w=>w.on),[false,true,false,false]);
+ assert.deepEqual(list[0].words.map(w=>[w.a,w.b]),[[0,1],[1,2],[2,3],[3,4]]);
+});

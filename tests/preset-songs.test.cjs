@@ -174,9 +174,9 @@ test('BY2 selection maps a later recording to complete original sentences and re
     words: words.map(word => word.t),
   })));
   assert.deepEqual(rows, [
-    {at: 51.6, a: 0, b: 3.05, text: '我知道你还是爱着我', words: ['我知道你还是爱着我']},
-    {at: 55.05, a: 3.05, b: 5.45, text: '虽然分开的理由', words: ['虽然分开的理由']},
-    {at: 57.45, a: 5.45, b: 8, text: '我们都已接受', words: ['我们都已接受']},
+    {at: 51.6, a: 0, b: 3.05, text: '我知道你还是爱着我', words: Array.from('我知道你还是爱着我')},
+    {at: 55.05, a: 3.05, b: 5.45, text: '虽然分开的理由', words: Array.from('虽然分开的理由')},
+    {at: 57.45, a: 5.45, b: 8, text: '我们都已接受', words: Array.from('我们都已接受')},
   ]);
 });
 
@@ -204,10 +204,10 @@ test('Dou Quan later chorus keeps original LRC sentences within recording-relati
     words: words.map(word => word.t),
   })));
   assert.deepEqual(rows, [
-    {at: 182.3, a: 0, b: 2.85, text: '路过了学校花店', words: ['路过了学校花店']},
-    {at: 185.15, a: 2.85, b: 5.4, text: '荒野到海边', words: ['荒野到海边']},
-    {at: 187.7, a: 5.4, b: 8.15, text: '有一种浪漫的爱', words: ['有一种浪漫的爱']},
-    {at: 190.45, a: 8.15, b: 9, text: '是浪费时间', words: ['是浪费时间']},
+    {at: 182.3, a: 0, b: 2.85, text: '路过了学校花店', words: Array.from('路过了学校花店')},
+    {at: 185.15, a: 2.85, b: 5.4, text: '荒野到海边', words: Array.from('荒野到海边')},
+    {at: 187.7, a: 5.4, b: 8.15, text: '有一种浪漫的爱', words: Array.from('有一种浪漫的爱')},
+    {at: 190.45, a: 8.15, b: 9, text: '是浪费时间', words: Array.from('是浪费时间')},
   ]);
 });
 

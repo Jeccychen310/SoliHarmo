@@ -69,10 +69,10 @@ function assertSilentOutside(data, start, end) {
 test('actual LRC rebuild maps a nonzero recording start to full sentences with relative audio bounds', () => {
   const {context} = fixture();
   context.rebuildHarmonyLyrics(false, false);
-  assert.deepEqual(plain(context.phrases.map(p => ({at: p.at, a: p.a, b: p.b, text: p.text, words: p.words}))), [
-    {at: 100, a: 0, b: 2, text: 'First complete sentence', words: [{t: 'First complete sentence', a: 0, b: 2, on: false}]},
-    {at: 104, a: 4, b: 6, text: '第二句，原词。', words: [{t: '第二句，原词。', a: 4, b: 6, on: false}]},
-    {at: 108, a: 8, b: 10, text: 'Last complete sentence', words: [{t: 'Last complete sentence', a: 8, b: 10, on: false}]}
+  assert.deepEqual(plain(context.phrases.map(p => ({at:p.at,a:p.a,b:p.b,text:p.text,words:p.words.map(w=>w.t)}))), [
+    {at:100,a:0,b:2,text:'First complete sentence',words:['First','complete','sentence']},
+    {at:104,a:4,b:6,text:'第二句，原词。',words:['第','二','句','原','词']},
+    {at:108,a:8,b:10,text:'Last complete sentence',words:['Last','complete','sentence']}
   ]);
   assert.deepEqual(plain(context.hearingWindows), []);
   assert.ok(masked(context).every(value => value === 0));
@@ -81,7 +81,7 @@ test('actual LRC rebuild maps a nonzero recording start to full sentences with r
 test('one selected sentence masks only its recording-relative interval using the original harmony data', () => {
   const {context, stem} = fixture();
   context.rebuildHarmonyLyrics(false, false);
-  context.phrases[1].words[0].on = true;
+  context.phrases[1].words.forEach(w => w.on = true);
   context.compileMask();
   assert.deepEqual(plain(context.hearingWindows), [[4, 6]]);
   const output = masked(context);
@@ -98,10 +98,10 @@ test('live marks may preselect overlapping LRC lines but cannot secretly add des
   context.ranges = [[.5, 1], [8.25, 8.5]];
   context.selectAllClip = true;
   context.rebuildHarmonyLyrics(false, true);
-  assert.deepEqual(plain(context.phrases.map(p => p.words[0].on)), [true, false, true]);
+  assert.deepEqual(plain(context.phrases.map(p => p.words.some(w => w.on))), [true, false, true]);
   assert.equal(context.selectAllClip, false);
-  context.phrases.forEach(p => { p.words[0].on = false; });
-  context.phrases[1].words[0].on = true;
+  context.phrases.forEach(p => p.words.forEach(w => w.on = false));
+  context.phrases[1].words.forEach(w => w.on = true);
   context.compileMask();
   assert.deepEqual(plain(context.hearingWindows), [[4, 6]]);
   assertSilentOutside(masked(context), 4000, 6000);
@@ -143,7 +143,7 @@ test('rebuilding, changing selection and masking never modify recorded voice or 
   const before = [Float32Array.from(voice), Float32Array.from(original), Float32Array.from(stem)];
   const ref = context.ref, rawVoice = context.rawVoice;
   context.rebuildHarmonyLyrics(false, false);
-  context.phrases[1].words[0].on = true;
+  context.phrases[1].words.forEach(w => w.on = true);
   context.compileMask();
   context.rebuildHarmonyLyrics(true, false);
   assert.equal(context.phrases[1].words[0].on, true);
@@ -162,7 +162,7 @@ test('actual generate sends recorded voice, not accompaniment, to both harmony e
     const {context, elements, calls, voice} = fixture();
     const before = Float32Array.from(voice);
     context.rebuildHarmonyLyrics(false, false);
-    context.phrases[1].words[0].on = true;
+    context.phrases[1].words.forEach(w => w.on = true);
     context.$('mode').value = mode;
     assert.equal(await context.generate(), true);
     assert.equal(calls.length, 1);
@@ -186,7 +186,7 @@ test('cancelled and failed generation keep the original and selected lyrics and 
   for (const cancel of [true, false]) {
     const {context, original, voice, messages} = fixture();
     context.rebuildHarmonyLyrics(false, false);
-    context.phrases[1].words[0].on = true;
+    context.phrases[1].words.forEach(w => w.on = true);
     const previous = context.arranged;
     context.localTracks = async () => {
       if (cancel) { context.engineJob.abort(); context.engineJob.signal.throwIfAborted(); }
@@ -213,4 +213,36 @@ test('late generation result cannot overwrite a replaced recording session', asy
   assert.equal(context.arranged, previous);
   assert.equal(context.processedVoice, null);
   assert.equal(context.generating, false);
+});
+
+
+test('one character creates a short envelope, and manual timing affects only that character', () => {
+  const {context, stem} = fixture();
+  context.rebuildHarmonyLyrics(false, false);
+  const w = context.phrases[1].words[2]; w.on = true;
+  context.compileMask();
+  assert.ok(Math.abs(context.hearingWindows[0][0]-4.8)<1e-8);
+  assert.ok(Math.abs(context.hearingWindows[0][1]-5.2)<1e-8);
+  assertSilentOutside(masked(context),4800,5200);
+  assert.ok(masked(context)[5000]>0);
+  assert.equal(lyrics.retime(w,4.9,5.1,4,6),true);
+  context.compileMask();
+  assert.deepEqual(plain(context.hearingWindows),[[4.9,5.1]]);
+  assertSilentOutside(masked(context),4900,5100);
+  context.rebuildHarmonyLyrics(true,false);
+  assert.equal(context.phrases[1].words[2].a,4.9);
+  assert.equal(context.phrases[1].words[2].on,true);
+  assert.equal(context.phrases[1].words.filter(w=>w.on).length,1);
+  assert.equal(stem[5000],masked(context)[5000]);
+});
+
+test('a selected English word and adjacent Chinese characters merge only their own windows', () => {
+ const {context}=fixture();context.rebuildHarmonyLyrics(false,false);
+ context.phrases[0].words[1].on=true;
+ lyrics.selectTokens(context.phrases,4,5,true);
+ context.compileMask();
+ assert.equal(context.hearingWindows.length,2);
+ assert.ok(context.hearingWindows[0][0]>.6 && context.hearingWindows[0][1]<1.4);
+ assert.ok(context.hearingWindows[1][0]>4.3 && context.hearingWindows[1][1]<5.3);
+ assert.equal(masked(context)[2000],0);assert.equal(masked(context)[4500]>0,true);
 });

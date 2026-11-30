@@ -223,8 +223,8 @@ function setTake(b,start,demo,original=b){
 function rebuildHarmonyLyrics(preserve=true,applyMarks=false){
  if(!ref)return;
  const previous=preserve?phrases:[];
- phrases=window.StudioHarmonyLyrics.forTake(lyricRef,takeStart,ref.duration,bed?.duration);
- for(const p of phrases){p.words[0].on=previous.some(old=>old.at===p.at&&old.text===p.text&&old.words.some(w=>w.on))||applyMarks&&ranges.some(([a,b])=>Math.min(b,p.b)>Math.max(a,p.a))}
+ phrases=window.StudioHarmonyLyrics.forTakeTokens(lyricRef,takeStart,ref.duration,bed?.duration);
+ for(const p of phrases){const old=previous.find(old=>old.at===p.at&&old.text===p.text);for(const [i,w] of p.words.entries()){const prior=old?.words[i];if(prior?.t===w.t&&prior.timing==='manual'){w.a=prior.a;w.b=prior.b;w.timing='manual';w.available=prior.available}w.on=w.available&&(!!prior?.on||applyMarks&&ranges.some(([a,b])=>Math.min(b,w.b)>Math.max(a,w.a)))}}
  if(applyMarks&&words().some(w=>w.on))selectAllClip=false;
  renderPhrases();compileMask();
 }
@@ -245,48 +245,70 @@ async function generate(){
  finally{generating=false;engineJob=null;render()}
 }
 $('generate').onclick=async()=>{if(await generate())navigate(3)};
+let focusedHarmonyWord=null,wordAnchor=null,wordRangeMode=false;
 function syncHarmonySelection(locked=false){
- const chosen=phrases.filter(p=>p.words.some(w=>w.on)).length;
+ const chosen=words().filter(w=>w.on).length;
  $('wholeHarmony').setAttribute('aria-pressed',String(selectAllClip));$('partialHarmony').setAttribute('aria-pressed',String(!selectAllClip));
  $('partialHarmonyPanel').hidden=selectAllClip;$('wholeHarmonySummary').hidden=!selectAllClip;
  set('wholeHarmonySummary',ref?`小满会陪你唱完这次录下的 ${time(ref.duration)}。只处理已录下的部分。`:'录好一段，就能听见我们的和声。');
- set('selectedLineCount',`已选 ${chosen} / ${phrases.length} 句`);
- $('noWords').disabled=locked||!chosen;
- for(const [i,b] of [...$('phrases').querySelectorAll('.harmony-lyric-line')].entries()){
-  const selected=!!phrases[i]?.words[0]?.on;b.disabled=locked;b.setAttribute('aria-pressed',String(selected));b.querySelector('.lyric-check').textContent=selected?'✓':'＋';
- }
+ set('selectedLineCount',`已选 ${chosen} 个字 / 词`);$('noWords').disabled=locked||!chosen;
+ for(const b of $('phrases').querySelectorAll('[data-word-index]')){const w=words()[+b.dataset.wordIndex];b.disabled=locked||!w.available;b.setAttribute('aria-pressed',String(w.on));b.classList.toggle('word-focused',w===focusedHarmonyWord)}
+ for(const b of $('phrases').querySelectorAll('[data-line-index]')){const p=phrases[+b.dataset.lineIndex],all=p.words.filter(w=>w.available);b.disabled=locked||!all.length;b.setAttribute('aria-pressed',String(all.length>0&&all.every(w=>w.on)))}
+ $('rangeWords').disabled=locked;$('rangeWords').setAttribute('aria-pressed',String(wordRangeMode));
+ for(const id of ['wordStart','wordEnd','applyWordTiming','previewWord','resetWordTiming'])$(id).disabled=locked||!focusedHarmonyWord;
  const hasChoice=selectAllClip||chosen>0;$('generate').disabled=!ref||locked||!hasChoice;
- const next=generating?'小满正在准备和声…':selectAllClip?'用你的原声，陪你唱这一段。':chosen?`这 ${chosen} 句，让小满陪你唱。`:phrases.length?'点亮想加和声的整句歌词。':'导入带时间戳的 LRC，就能按句选择。';
+ const next=generating?'小满正在准备和声…':selectAllClip?'用你的原声，陪你唱这一段。':chosen?'点亮的字词，让小满轻轻加入。':phrases.length?'点一个字、一个词，也可以连选一段。':'导入带时间戳的 LRC，就能选字词。';
  if($('selectionNext').textContent!==next)set('selectionNext',next);
 }
+function focusHarmonyWord(w){
+ focusedHarmonyWord=w;$('wordTimingEditor').hidden=!w;if(!w)return;
+ set('focusedWord',`「${w.t}」 · ${w.timing==='manual'?'已校准':w.timing==='lrc'?'逐字时间':'时间估算'}`);
+ $('wordStart').value=w.a.toFixed(2);$('wordEnd').value=w.b.toFixed(2);$('wordStart').max=$('wordEnd').max=ref.duration.toFixed(2);
+ set('wordTimingStatus',`录音内的秒数 · 对应歌曲 ${time(takeStart+w.a)}–${time(takeStart+w.b)}`);
+}
+function chooseHarmonyWord(index,event){
+ if(busy||recording||generating)return;quietPhrase();const all=words(),w=all[index];if(!w?.available)return;
+ if((wordRangeMode||event.shiftKey)&&wordAnchor!==null){window.StudioHarmonyLyrics.selectTokens(phrases,wordAnchor,index,true);wordAnchor=null;wordRangeMode=false;set('wordRangeHint','已连选。再点一次可以取消某个字词。')}
+ else if(wordRangeMode){wordAnchor=index;w.on=true;set('wordRangeHint','再点最后一个字 / 词，选中中间这一段。')}
+ else{w.on=!w.on;wordAnchor=index;set('wordRangeHint','点字词可多选；Shift + 点击可连选。')}
+ focusHarmonyWord(w);compileMask();
+}
 function renderPhrases(){
- const root=$('phrases');root.replaceChildren();
+ const root=$('phrases');root.replaceChildren();focusedHarmonyWord=null;wordAnchor=null;wordRangeMode=false;$('wordTimingEditor').hidden=true;
  set('harmonyLyricSource',phrases.length?`${lyricName||'LRC 原词'} · ${time(takeStart)}–${time(takeStart+ref.duration)}`:'这次录音对应的原词');
+ set('wordRangeHint','点字词可多选；Shift + 点击可连选。');
+ const estimated=words().some(w=>w.timing==='estimated');
+ set('wordTimingNotice',estimated?'这份 LRC 只有整句时间，字词先按句内均分估算。拖长音或有停顿时，请试听并微调。':'按逐字 LRC 时间选择；也可以试听后微调。');
  if(!phrases.length){
-  const empty=document.createElement('div');empty.className='lyrics-empty';
-  const title=document.createElement('p'),hint=document.createElement('small');
-  const timed=lyricRef.some(r=>r.text&&Number.isFinite(r.at));
-  title.textContent=timed?'这段录音没有对应的歌词。':'加上原词，选一句陪伴。';
-  hint.textContent=timed?'请确认 LRC 与伴奏一致，或选择整首和声。':'导入带时间戳的 LRC，按整句选择和声。';
-  const action=document.createElement('button');action.type='button';action.className='secondary';action.textContent='导入 LRC';
-  action.onclick=()=>{const details=$('step2').querySelector('.lyric-import');details.open=true;$('lyricsFileEdit').focus({preventScroll:true});details.scrollIntoView({block:'nearest',behavior:reduceMotion()?'instant':'smooth'})};
-  empty.append(title,hint,action);root.append(empty);
+  const empty=document.createElement('div');empty.className='lyrics-empty';const title=document.createElement('p'),hint=document.createElement('small');
+  title.textContent='这段录音还没有对应的原词。';hint.textContent='导入匹配的 LRC，或选择整首和声。';
+  const action=document.createElement('button');action.type='button';action.className='secondary';action.textContent='导入 LRC';action.onclick=()=>{const details=$('step2').querySelector('.lyric-import');details.open=true;$('lyricsFileEdit').focus({preventScroll:true});details.scrollIntoView({block:'nearest',behavior:reduceMotion()?'instant':'smooth'})};empty.append(title,hint,action);root.append(empty);
  }
+ let index=0;
  for(const [i,p] of phrases.entries()){
-  const line=document.createElement('button');line.type='button';line.className='harmony-lyric-line';
-  line.setAttribute('aria-pressed',String(p.words[0].on));line.setAttribute('aria-label',`${p.text}，${time(takeStart+p.a)} 至 ${time(takeStart+p.b)}`);
+  const line=document.createElement('div');line.className='harmony-lyric-line';
   const stamp=document.createElement('span');stamp.className='lyric-time';stamp.textContent=time(takeStart+p.a);stamp.setAttribute('aria-hidden','true');
-  const text=document.createElement('span');text.className='lyric-text';text.textContent=p.text;
-  const check=document.createElement('span');check.className='lyric-check';check.setAttribute('aria-hidden','true');
-  line.append(stamp,text,check);line.onclick=()=>{if(busy||recording||generating)return;p.words[0].on=!p.words[0].on;compileMask()};root.append(line);
+  const text=document.createElement('span');text.className='lyric-text';
+  for(const w of p.words){const n=index++;text.append(w.prefix||'');const b=document.createElement('button');b.type='button';b.className='harmony-word';b.dataset.wordIndex=n;b.textContent=w.t;b.setAttribute('aria-label',`${w.t}，第 ${i+1} 句，${w.available?'选择和声':'未录到'}`);b.onclick=e=>chooseHarmonyWord(n,e);text.append(b,w.suffix||'')}
+  const all=document.createElement('button');all.type='button';all.className='line-select';all.dataset.lineIndex=i;all.textContent='全句';all.setAttribute('aria-label',`选择第 ${i+1} 句全部字词`);all.onclick=()=>{if(busy||recording||generating)return;quietPhrase();const available=p.words.filter(w=>w.available),on=!available.every(w=>w.on);available.forEach(w=>w.on=on);wordAnchor=null;compileMask()};
+  line.append(stamp,text,all);root.append(line);
  }
  render();
 }
+$('rangeWords').onclick=()=>{wordRangeMode=!wordRangeMode;wordAnchor=null;set('wordRangeHint',wordRangeMode?'先点第一个字 / 词，再点最后一个。':'点字词可多选；Shift + 点击可连选。');render()};
+$('applyWordTiming').onclick=()=>{
+ if(busy||recording||generating||!focusedHarmonyWord)return;const p=phrases.find(p=>p.words.includes(focusedHarmonyWord));
+ const a=$('wordStart').value.trim(),b=$('wordEnd').value.trim();
+ if(!a||!b||!window.StudioHarmonyLyrics.retime(focusedHarmonyWord,+a,+b,p.a,p.b)){set('wordTimingStatus',`请填写 ${p.a.toFixed(2)}–${p.b.toFixed(2)} 秒内的范围，结束至少晚于开始 0.02 秒。`,true);return}
+ quietPhrase();focusHarmonyWord(focusedHarmonyWord);compileMask();
+};
+$('resetWordTiming').onclick=()=>{if(!focusedHarmonyWord||busy||generating)return;const w=focusedHarmonyWord;w.a=w.originalA;w.b=w.originalB;w.timing=w.originalTiming;quietPhrase();focusHarmonyWord(w);compileMask()};
+$('previewWord').onclick=async()=>{if(!ref||busy||generating||!focusedHarmonyWord)return;halt(false);quietPhrase();const w=focusedHarmonyWord,ver=session,a=w.a,b=w.b;try{await audio().resume();if(ver!==session||step!==2||focusedHarmonyWord!==w)return;const nodes=[];phraseNode=source(rawVoice||ref,ac.currentTime+.03,a,b-a,1,nodes);set('wordTimingStatus',`正在试听「${w.t}」的原声范围。`)}catch{set('wordTimingStatus','暂时无法播放，请再试一次。',true)}};
 $('wholeHarmony').onclick=()=>{if(!ref||busy||generating)return;selectAllClip=true;compileMask()};
 $('partialHarmony').onclick=()=>{if(!ref||busy||generating)return;selectAllClip=false;compileMask()};
 $('noWords').onclick=()=>{words().forEach(w=>w.on=false);compileMask()};
 function compileMask(){if(!ref)return;resetMixExport();const span=new Float32Array(ref.length);const windows=(selectAllClip?[[0,ref.duration]]:words().filter(w=>w.on).map(w=>[w.a,w.b])).sort((a,b)=>a[0]-b[0]);const merged=[];for(const pair of windows){const p=merged.at(-1);if(p&&pair[0]<=p[1]+.002)p[1]=Math.max(p[1],pair[1]);else merged.push(pair.slice())}hearingWindows=merged;for(const [a,z] of merged){const i0=Math.max(0,Math.round(a*sampleRate)),i1=Math.min(span.length,Math.round(z*sampleRate));for(let i=i0;i<i1;i++)span[i]=Math.min(1,(i-i0)/Math.min(sampleRate*.0225,(i1-i0)*.32),(i1-i)/Math.min(sampleRate*.03875,(i1-i0)*.42));}activeStems=arranged;for(const t of activeStems){const out=new Float32Array(ref.length);for(let i=0;i<out.length;i++)if(span[i])out[i]=(t.data[i]||0)*span[i];t.masked=buffer(out)}render();}
-function drawScore(){const box=$(step===4?'liveScore':'previewScore');box.replaceChildren();const title=document.createElement('div');title.className='score-title';title.textContent=phrases.length?'随伴奏滚动 · 点亮的句子有和声':'跟着伴奏，听听我们的合唱';const ls=document.createElement('div');ls.className='lyrics-window';for(const [i,p] of phrases.entries()){const row=document.createElement('div');row.className='score-line';if(!p.words.length)row.textContent=p.text||`第 ${i+1} 句 · ${time(p.a+takeStart)}`;for(const [j,w] of p.words.entries()){if(j&&asciiWord(w.t)&&asciiWord(p.words[j-1].t))row.append(' ');const x=document.createElement('span');x.className='score-word'+(w.on||selectAllClip?' word-on':'');x.textContent=w.t;row.append(x)}ls.append(row)}box.append(title,ls);scoreIndex=-1;}
+function drawScore(){const box=$(step===4?'liveScore':'previewScore');box.replaceChildren();const title=document.createElement('div');title.className='score-title';title.textContent=phrases.length?'随伴奏滚动 · 点亮的字词有和声':'跟着伴奏，听听我们的合唱';const ls=document.createElement('div');ls.className='lyrics-window';for(const [i,p] of phrases.entries()){const row=document.createElement('div');row.className='score-line';if(!p.words.length)row.textContent=p.text||`第 ${i+1} 句 · ${time(p.a+takeStart)}`;for(const [j,w] of p.words.entries()){row.append(w.prefix||'');const x=document.createElement('span');x.className='score-word'+(w.on||selectAllClip?' word-on':'');x.textContent=w.t;row.append(x);if(w.suffix)row.append(w.suffix)}ls.append(row)}box.append(title,ls);scoreIndex=-1;}
 function score(t){const ls=$(step===4?'liveScore':'previewScore').querySelector('.lyrics-window');if(!ls)return;const r=t-takeStart,index=phrases.findIndex(p=>r>=p.a&&r<p.b);if(index!==scoreIndex){const prev=ls.children[scoreIndex],next=ls.children[index];prev?.classList.remove('active');prev?.querySelectorAll('.word-now').forEach(x=>x.classList.remove('word-now'));next?.classList.add('active');scoreIndex=index;if(next){const y=next.offsetTop-ls.clientHeight/2+next.offsetHeight/2;ls.scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}}if(index>=0){const p=phrases[index];[...ls.children[index].children].forEach((x,j)=>x.classList.toggle('word-now',r>=p.words[j].a&&r<p.words[j].b))}}
 $('getLrc').onclick=()=>{const fmt=n=>{const m=Math.round(n*100);return `${String(Math.floor(m/6000)).padStart(2,'0')}:${String(Math.floor(m/100)%60).padStart(2,'0')}.${String(m%100).padStart(2,'0')}`};download(new Blob([phrases.map(p=>`[${fmt(takeStart+p.a)}]${p.text}`).join('\n')],{type:'text/plain;charset=utf-8'}),'duet-lyrics.lrc')};
 let mixExportURL=null,mixExportRevision=0;
@@ -318,7 +340,7 @@ function drawMixer(){const root=$('mixer');root.replaceChildren();const tracks=[
 function turnMix(live){const playing=!!player,at=current();liveMix=live;$('mixLive').setAttribute('aria-pressed',String(live));$('mixListen').setAttribute('aria-pressed',String(!live));if(playing)playAt(activeMode(),at);else render()}
 $('mixListen').onclick=()=>turnMix(false);$('mixLive').onclick=()=>turnMix(true);
 let lastPortrait='';
-function portrait(t=current()){const rel=t-takeStart,playing=!!player,enters=playing&&['mix','live','harmony'].includes(player.mode)&&activeStems.some(x=>volume(x.id)>.001)&&hearingWindows.some(([a,b])=>rel>=a&&rel<b);const marking=step===1&&held!==null;const state=generating?'think':marking?'mark':enters?'sing':recording?'listen':playing?'play':'idle';const n=marking?['记下这一句','“这里，我会陪你一起唱。”']:enters?['和声加入','“这一拍，我来和你一起唱。”']:recording?[step===1?'认真听你唱':'扶耳机聆听','“你唱，我听着。”']:playing?['跟着节拍','“我在听。”']:generating?['正在织和声','“借你的音色，试着唱另一条旋律。”']:step<=0?['等你选歌','“第一句你先唱。”']:step===4?['准备好了','“音量调好了，就再唱一次吧。”']:step===1?['陪你开唱','“先听听伴奏，准备好就开唱。”']:step===3?['合唱时刻','“这一遍，我们一起听。”']:['等你邀请','“点亮一句，我就在这里加入。”'];const key=state+n[0];if(key===lastPortrait)return;lastPortrait=key;$('companion').dataset.state=state;set('portraitState',n[0]);set('companionCopy',n[1]);}
+function portrait(t=current()){const rel=t-takeStart,playing=!!player,enters=playing&&['mix','live','harmony'].includes(player.mode)&&activeStems.some(x=>volume(x.id)>.001)&&hearingWindows.some(([a,b])=>rel>=a&&rel<b);const marking=step===1&&held!==null;const state=generating?'think':marking?'mark':enters?'sing':recording?'listen':playing?'play':'idle';const n=marking?['记下这一句','“这里，我会陪你一起唱。”']:enters?['和声加入','“这一拍，我来和你一起唱。”']:recording?[step===1?'认真听你唱':'扶耳机聆听','“你唱，我听着。”']:playing?['跟着节拍','“我在听。”']:generating?['正在织和声','“借你的音色，试着唱另一条旋律。”']:step<=0?['等你选歌','“第一句你先唱。”']:step===4?['准备好了','“音量调好了，就再唱一次吧。”']:step===1?['陪你开唱','“先听听伴奏，准备好就开唱。”']:step===3?['合唱时刻','“这一遍，我们一起听。”']:['等你邀请','“点亮字词，我就在这里加入。”'];const key=state+n[0];if(key===lastPortrait)return;lastPortrait=key;$('companion').dataset.state=state;set('portraitState',n[0]);set('companionCopy',n[1]);}
 let hearingWindows=[];
 async function loadBuiltInSong(index){
  const preset=builtInSongs[index];
@@ -361,7 +383,7 @@ function loadLyrics(content,name){
  if(!rows.some(r=>r.text)){for(const id of ['lyricsStatus','lyricsStatusEdit'])set(id,'没读到歌词，请检查文件或粘贴内容。',true);return}
  lyricRef=rows;lyricName=name;
  const timed=rows.some(r=>r.text&&Number.isFinite(r.at)),count=rows.filter(r=>r.text).length;
- for(const id of ['lyricsStatus','lyricsStatusEdit'])set(id,`已载入 ${name} · ${count} 句。${timed?'按 LRC 时间选择整句和声。':'纯文本可跟唱；按句选和声需要 LRC 时间戳。'}`);
+ for(const id of ['lyricsStatus','lyricsStatusEdit'])set(id,`已载入 ${name} · ${count} 句。${timed?'可按字词选择和声；普通 LRC 的字词时间需试听校准。':'纯文本可跟唱；选字词和声需要 LRC 时间戳。'}`);
  if(ref)rebuildHarmonyLyrics();buildRecordLyrics();updateRecordLyrics(current());
 }
 for(const [fid,paste,apply,status] of [['lyricsFile','lyricsText','lyricsApply','lyricsStatus'],['lyricsFileEdit','lyricsTextEdit','lyricsApplyEdit','lyricsStatusEdit']]){

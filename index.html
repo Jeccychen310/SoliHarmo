@@ -117,15 +117,18 @@ body[data-page="1"] .companion{border-color:#49604f;background:#1a2722;margin-to
 <p class="harmony-intro">小满会在你想要的段落陪你合唱</p>
 <div class="harmony-choice" role="group" aria-label="和声范围">
 <button type="button" id="wholeHarmony" aria-pressed="true"><strong>整首和声</strong><small>陪你唱完这次录音</small></button>
-<button type="button" id="partialHarmony" aria-pressed="false"><strong>部分和声</strong><small>挑几句，添一点陪伴</small></button>
+<button type="button" id="partialHarmony" aria-pressed="false"><strong>部分和声</strong><small>挑字词，添一点陪伴</small></button>
 </div>
 <p id="takeQuality" class="status" role="status"></p>
 <div id="wholeHarmonySummary"></div>
 <section id="partialHarmonyPanel" aria-labelledby="harmonyLyricsTitle" hidden>
-<div class="harmony-lyrics-heading"><h2 id="harmonyLyricsTitle">点亮想合唱的句子</h2><span id="harmonyLyricSource"></span></div>
-<div id="phrases" class="harmony-lyrics-window" role="group" aria-label="按 LRC 整句选择和声"></div>
+<div class="harmony-lyrics-heading"><h2 id="harmonyLyricsTitle">点亮想合唱的字词</h2><span id="harmonyLyricSource"></span></div>
+<div class="word-selection-tools"><button id="rangeWords" class="secondary" aria-pressed="false">连选一段</button><span id="wordRangeHint" role="status"></span></div>
+<p id="wordTimingNotice" class="word-timing-notice"></p>
+<div id="phrases" class="harmony-lyrics-window" role="group" aria-label="按字词选择和声"></div>
 <div class="harmony-selection-footer"><span id="selectedLineCount" role="status"></span><button id="noWords" class="flat">清空选择</button></div>
-<details class="lyric-import"><summary>导入或更换 LRC</summary><p>歌词时间需与伴奏对应。每行原词，都是一整句。</p><label for="lyricsFileEdit">LRC 歌词文件</label> <input id="lyricsFileEdit" type="file" accept=".lrc,text/plain"><textarea id="lyricsTextEdit" aria-label="粘贴 LRC 歌词" placeholder="[00:12.00]第一句歌词" maxlength="50000"></textarea><button id="lyricsApplyEdit" class="secondary">使用粘贴内容</button><p id="lyricsStatusEdit" role="status"></p></details>
+<section id="wordTimingEditor" class="word-timing-editor" aria-label="字词时间微调" hidden><strong id="focusedWord"></strong><div class="word-timing-fields"><label>开始（秒）<input id="wordStart" type="number" min="0" step="0.01"></label><label>结束（秒）<input id="wordEnd" type="number" min="0" step="0.01"></label><button id="applyWordTiming" class="secondary">应用时间</button><button id="previewWord" class="secondary">听这个字词</button><button id="resetWordTiming" class="flat">恢复时间</button></div><p id="wordTimingStatus" role="status"></p></section>
+<details class="lyric-import"><summary>导入或更换 LRC</summary><p>歌词时间需与伴奏对应。支持普通 LRC 和带 &lt;分:秒&gt; 标记的逐字 LRC。</p><label for="lyricsFileEdit">LRC 歌词文件</label> <input id="lyricsFileEdit" type="file" accept=".lrc,text/plain"><textarea id="lyricsTextEdit" aria-label="粘贴 LRC 歌词" placeholder="[00:12.00]第一句歌词" maxlength="50000"></textarea><button id="lyricsApplyEdit" class="secondary">使用粘贴内容</button><p id="lyricsStatusEdit" role="status"></p></details>
 </section>
 <section class="voice-settings" aria-labelledby="voiceSettingsTitle">
 <div class="voice-settings-heading"><h2 id="voiceSettingsTitle">和声怎么唱</h2><span>留住你的声音</span></div>

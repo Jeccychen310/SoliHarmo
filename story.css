@@ -15,3 +15,78 @@ body:not([data-page="0"]) .companion .art img{width:100%;height:100%;object-fit:
 body[data-page="2"] .companion .art{aspect-ratio:1;padding:12px 12px 32px}
 .doc-mascot img{width:110px}
 .document-page header img{width:65px;height:65px;object-fit:contain}
+
+/* Night recording room: scoped so returning home restores the paper theme. */
+body[data-page="1"]{color-scheme:dark;--bg:#121720;--ui-paper:#1c2430;--ui-ink:#e1e8f2;--ui-navy:#bacbe4;--ui-border:#465469;--ink:#e1e8f2;--muted:#a9b6c8;--line:#384659;--accent:#b1c9e8;background-color:#121720;background-image:linear-gradient(#60708716 1px,transparent 1px),linear-gradient(90deg,#60708716 1px,transparent 1px);color:#e1e8f2}
+body[data-page="1"]::before{background:radial-gradient(ellipse at 20% 0%,#58729519,transparent 60%)}
+body[data-page="1"] header,body[data-page="1"] .story-ribbon,body[data-page="1"] footer{border-color:#3b4759}
+body[data-page="1"] .brand-tagline,body[data-page="1"] .story-ribbon,body[data-page="1"] footer,body[data-page="1"] footer a{color:#a9b9cf}
+body[data-page="1"] .story-ribbon p{color:#c7b6cc}
+body[data-page="1"] .workspace,body[data-page="1"] .companion{background:#1c2430;border-color:#465469;box-shadow:inset 1px 1px #65718944,3px 3px #080d1580}
+body[data-page="1"] button,body[data-page="1"] .journey button,body[data-page="1"] .header-actions .home-return{background-color:#273344;color:#d9e3f1;border-color:#52637b;box-shadow:inset 1px 1px #8597b126,1px 2px #090e1670}
+body[data-page="1"] .companion-hello{background:#273344!important;color:#d9e3f1!important;border-color:#52637b!important}
+body[data-page="1"] button:not(:disabled):hover{background-color:#34445a;color:#f1f5fb;box-shadow:0 0 20px #92b8e62e,inset 0 0 14px #a5c7ef12}
+body[data-page="1"] .pointer-near:not(:disabled){background-image:radial-gradient(100px circle at var(--light-x) var(--light-y),#aecbf520,transparent 80%)}
+body[data-page="1"] .journey b{color:inherit}
+body[data-page="1"] .journey [aria-current]{background:#3a506f;color:#edf4ff;border-color:#8ba7ca}
+body[data-page="1"] .rec-heading{background:#2a3950;border-color:#52637b;box-shadow:inset 0 1px #8293ad55}
+body[data-page="1"] .room-state{color:#c9dfd4}
+body[data-page="1"] .rec-song h1,body[data-page="1"] h2{color:#e7edf6}
+body[data-page="1"] .rec-song .song-subline,body[data-page="1"] .rec-song p,body[data-page="1"] .deck-heading,body[data-page="1"] .deck-heading>span:first-child,body[data-page="1"] #step1 .transport-title output,body[data-page="1"] #step1 .transport .flat,body[data-page="1"] #step1 .mark-help,body[data-page="1"] .rec-entry,body[data-page="1"] #step1 .lyric-import summary,body[data-page="1"] #step1>#exampleTake{color:#aebdd0}
+body[data-page="1"] .record-deck,body[data-page="1"] .singalong{background:#151e2a;border-color:#45566c;box-shadow:inset 1px 1px #a5b3c518}
+body[data-page="1"] .singalong-head{border-color:#394a60}
+body[data-page="1"] .singalong-head>span,body[data-page="1"] .singalong-head .flat{color:#afc2dc}
+body[data-page="1"] .record-lyrics-window{scrollbar-color:#5c718d #151e2a}
+body[data-page="1"] .record-lyric-line{color:#aab9ce;background:transparent;box-shadow:none}
+body[data-page="1"] .record-lyric-line.active,body[data-page="1"] .record-lyric-line.active:hover{color:#f2f6ff;background:#30455f;border-inline-color:#a4c4ec;box-shadow:inset 0 0 32px #93b2e00c}
+body[data-page="1"] .record-lyric-line:disabled{opacity:1}
+body[data-page="1"] #record{color:#17283e;background:#a3bbd9;border-color:#bed3ed;box-shadow:0 0 20px #8fb4e025}
+body[data-page="1"] #record:not(:disabled):hover{background:#bed2e9}
+body[data-page="1"][data-recording="true"] #record{background:#bb8f9f;color:#21151c;border-color:#dfb2c1;box-shadow:0 0 22px #b878932b}
+body[data-page="1"] .rec-controls .mark-action{background:#3a333e;color:#ddc1c9;border-color:#72606d}
+body[data-page="1"] .rec-controls .mark-action:disabled{background:#252c36;color:#8993a4;border-color:#424b59;opacity:.7}
+body[data-page="1"] #step1 #holdMark[aria-pressed="true"]{background:#755465;color:#fff1f6;border-color:#c69eaf;box-shadow:0 0 19px #b581a03b}
+body[data-page="1"] .rec-entry strong{color:#b9d1f1}
+body[data-page="1"] #step1 #recRemaining{color:#e0b7c6}
+body[data-page="1"] .mic-input-meter{background:#202e3d;border-color:#4e657c;box-shadow:inset 1px 1px #b0c6dc18}
+body[data-page="1"] #micLevelStatus{color:#b8c8dc}body[data-page="1"] #micLevelValue{color:#c0d9f4}
+body[data-page="1"] .mic-input-meter[data-state="active"]{background:#20342f;border-color:#5b8b7a}
+body[data-page="1"] .mic-input-meter[data-state="active"] .mic-meter-bars i{background:#99c6b4;box-shadow:0 0 8px #7ac7ac33}
+body[data-page="1"] .mic-input-meter[data-state="hot"]{background:#412d36;border-color:#b17d8e}
+body[data-page="1"] .mic-input-meter[data-state="hot"] #micLevelStatus{color:#f0bdcd}
+body[data-page="1"] .mic-input-meter[data-state="quiet"] #micLevelStatus,body[data-page="1"] .mic-input-meter[data-state="muted"] #micLevelStatus{color:#d7c4a5}
+body[data-page="1"] .companion .art{background:#25303b!important}
+body[data-page="1"] .companion .caption,body[data-page="1"] .companion .caption p,body[data-page="1"] .companion .caption strong{color:#c7d2e1}
+body[data-page="1"] .lyric-import textarea{background:#17202d;color:#e1e8f2;border-color:#53647b}
+body[data-page="1"] .lyric-import input[type="file"]::file-selector-button{background:#304159;color:#e1e8f2;border-color:#607795}
+body[data-page="1"] .error{color:#efb0c0!important}
+body[data-page="1"] .lyrics-empty p,body[data-page="1"] .lyrics-empty small{color:#adbed3}
+body[data-page="1"] input[type="range"]{accent-color:#a6c3e6}
+body[data-page="1"] #step1 .flat{background:transparent;box-shadow:none}
+body[data-page="1"] button:focus-visible,body[data-page="1"] input:focus-visible{outline-color:#c2daf8;box-shadow:0 0 0 5px #8eafd92e}
+
+/* One continuous lyric sheet, with independently selectable words. */
+#step2 .harmony-lyric-line{grid-template-columns:46px minmax(0,1fr) 48px;align-items:baseline;padding:12px 4px;gap:10px}
+#step2 .harmony-lyric-line:hover{background:transparent;box-shadow:none}
+#step2 .lyric-text{white-space:pre-wrap;line-height:2.1}
+#step2 .harmony-word{display:inline;min-height:44px;padding:9px 3px;border:0;border-radius:3px;background:transparent;box-shadow:none;font:inherit;color:#5e6c7e;line-height:2.1;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#step2 .harmony-word[aria-pressed="true"]{background:#cfdeed;color:#2e4b6d;box-shadow:inset 0 -2px #829bb8}
+#step2 .harmony-word:not(:disabled):hover{background:#e1eaf1;color:#344d6a;box-shadow:0 0 12px #a3c3e54d}
+#step2 .harmony-word.word-focused{outline:1px dashed #6e8ba8;outline-offset:2px}
+#step2 .harmony-word:focus-visible{outline:2px solid #526f91;outline-offset:2px}
+#step2 .harmony-word:disabled{opacity:.35}
+#step2 .line-select{padding:4px;min-height:40px;font-size:11px;background:transparent;color:#6b7c90;box-shadow:none;border-color:#c7ced5;font-weight:500}
+#step2 .line-select[aria-pressed="true"]{background:#dbe5ee;color:#344e6f}
+.word-selection-tools{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:14px 0 8px;font-size:12px;color:#627287}
+#rangeWords{min-height:40px;font-size:12px;padding:6px 12px}
+#rangeWords[aria-pressed="true"]{background:#d4e1ee;border-color:#728baa}
+#step2 .word-timing-notice{font-size:12px;line-height:1.7;color:#78685b;margin:8px 0;padding:10px 12px;background:#eee9df;border-left:2px solid #b9a585}
+#step2 .word-timing-editor{background:#e7edf1;border:1px solid #b5c4d1;padding:14px;margin:8px 0 14px;font-size:13px}
+.word-timing-fields{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-top:12px}
+.word-timing-fields label{display:grid;gap:4px;font-size:12px;color:#65758a}
+.word-timing-fields input{width:110px!important;min-height:42px;box-sizing:border-box;font:14px ui-monospace,monospace}
+.word-timing-fields button{font-size:12px;min-height:42px;padding:7px 12px}
+#wordTimingStatus{font-size:12px;color:#5d7188;line-height:1.6;margin:10px 0 0}
+@media(max-width:600px){#step2 .harmony-lyric-line{grid-template-columns:32px minmax(0,1fr) 36px;gap:6px}#step2 .harmony-word{padding:9px 4px}.word-timing-fields input{width:95px!important}}
+body[data-page="1"] .rec-controls .preview-action{background:#29394e;color:#dbe7f7;border-color:#5d7595;box-shadow:inset 1px 1px #8ca5c030}
+body[data-page="1"] .rec-controls .preview-action:not(:disabled):hover{background:#3b506d;color:#fff;box-shadow:0 0 18px #9abce42e}
