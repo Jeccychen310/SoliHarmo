@@ -1,9 +1,11 @@
 /* Public cloud entrypoint. Audio processing and recording storage remain in the browser. */
+import { libraryAPI } from './library.js';
 const STATUS = Object.freeze({
   app: 'duet-studio-pixel',
   hosting: 'cloud-worker',
   audioProcessing: 'browser',
   recordingStorage: 'browser',
+  catalogStorage: 'cloud',
   harmonizer: false,
   lyrics: false,
   cloudLyrics: false,
@@ -48,7 +50,7 @@ function assetBody(asset) {
 
 export function createWorker(assets = Object.create(null)) {
   return {
-    async fetch(request) {
+    async fetch(request, env = {}) {
       const method = request.method.toUpperCase();
       let pathname;
       try {
@@ -59,6 +61,9 @@ export function createWorker(assets = Object.create(null)) {
       if (pathname.includes('\\') || pathname.includes('\0') || pathname.split('/').some(part => part === '..' || part === '.')) {
         return reply('Invalid request path', 400, method);
       }
+      const catalogResponse = await libraryAPI(request, env);
+      if (catalogResponse) return catalogResponse;
+      if (pathname === '/admin/library' || pathname === '/admin/library/') return Response.redirect(new URL('/library-admin.html', request.url), 302);
       if (Object.hasOwn(OPTIONAL_APIS, pathname)) {
         if (method !== 'POST') return reply('Method not allowed', 405, method, { Allow: 'POST' });
         return reply(OPTIONAL_APIS[pathname], 503, method);
@@ -69,7 +74,10 @@ export function createWorker(assets = Object.create(null)) {
       }
       const key = pathname === '/' ? '/index.html' : pathname;
       const asset = Object.hasOwn(assets, key) ? assets[key] : undefined;
-      if (!asset) return reply('Not found', 404, method);
+      if (!asset) {
+        if (env.ASSETS && !pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+        return reply('Not found', 404, method);
+      }
       if (method !== 'GET' && method !== 'HEAD') return reply('Method not allowed', 405, method, { Allow: 'GET, HEAD' });
       const h = headers(asset.contentType, 'public, max-age=0, must-revalidate');
       h.set('ETag', asset.etag);

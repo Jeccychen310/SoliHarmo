@@ -7,12 +7,12 @@ const out = resolve(projectRoot, 'dist'), client = resolve(out, 'client');
 const manifest = JSON.parse(await readFile(resolve(out, '.openai/hosting.json'), 'utf8'));
 const original = JSON.parse(await readFile(resolve(projectRoot, '.openai/hosting.json'), 'utf8'));
 assert.deepEqual(manifest, original, 'Build must preserve the registered manifest.');
-assert.equal(manifest.static.directory, 'dist/client');
-assert.equal(manifest.static.not_found_handling, 'none');
+assert.equal(manifest.static, undefined);
+assert.equal(manifest.d1, 'DB');
+assert.equal(manifest.r2, 'BUCKET');
 const files = await publicFiles(projectRoot);
 for (const file of files) assert.deepEqual(await readFile(resolve(client, file)), await readFile(resolve(projectRoot, file)), `Asset bytes differ: ${file}`);
-assert.deepEqual(JSON.parse(await readFile(resolve(client, 'api/status'), 'utf8')), CLOUD_STATUS);
-assert.equal(JSON.parse(await readFile(resolve(client, 'api/health'), 'utf8')).ok, true);
+
 async function walk(directory, prefix = '') {
   const result = [];
   for (const entry of await readdir(directory, {withFileTypes: true})) {
@@ -23,6 +23,7 @@ async function walk(directory, prefix = '') {
   }
   return result;
 }
-assert.deepEqual((await walk(client)).sort(), [...files, 'api/status', 'api/health'].sort(), 'Only allowlisted public files may ship.');
-await assert.rejects(lstat(resolve(out, 'server')), {code: 'ENOENT'}, 'Obsolete embedded Worker must be removed.');
-console.log(`Validated static Site, original audio bytes, public allowlist and status (${files.length + 2} files).`);
+assert.deepEqual((await walk(client)).sort(), files.sort(), 'Only allowlisted public files may ship.');
+assert.ok((await readFile(resolve(out, 'server/index.js'), 'utf8')).includes('libraryAPI'));
+assert.ok((await readFile(resolve(out, 'server/library.js'), 'utf8')).includes("import './library-core.js'"));
+console.log(`Validated Worker Site, original audio bytes, public allowlist and cloud library (${files.length} files).`);

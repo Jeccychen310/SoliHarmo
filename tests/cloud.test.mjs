@@ -147,34 +147,28 @@ test('the cloud build ships exact engines, licenses and original accompaniment b
     await mkdir(join(output, 'server'));
     await writeFile(join(output, 'server/index.js'), 'obsolete worker');
     const result = await buildCloud(projectRoot, output);
-    assert.equal(result.kind, 'static');
+    assert.equal(result.kind, 'worker');
     assert.ok(result.assets >= 27);
     assert.equal(result.client, join(output, 'client'));
     assert.ok(result.bytes < 64 * 1024 * 1024);
     const files = await publicFiles(projectRoot);
-    assert.equal(result.assets, files.length + 2);
+    assert.equal(result.assets, files.length);
     for (const file of [...audioEngineFiles, ...vendorFiles, 'assets/wo-zhidao.m4a', 'assets/dou-quan.m4a']) {
       assert.ok(files.includes(file), `Missing deployed asset: ${file}`);
     }
     for (const file of files) {
       assert.deepEqual(await readFile(join(result.client, file)), await readFile(resolve(projectRoot, file)), file);
     }
-    assert.deepEqual(await listFiles(result.client), [...files, 'api/status', 'api/health'].sort());
+    assert.deepEqual(await listFiles(result.client), [...files].sort());
     for (const privateFile of ['server.py', '.env', 'README.md', 'worker/index.js', 'tests/cloud.test.mjs', '.openai/hosting.json']) {
       await assert.rejects(lstat(join(result.client, privateFile)), {code: 'ENOENT'}, privateFile);
     }
-    await assert.rejects(lstat(join(output, 'server')), {code: 'ENOENT'});
-    const status = JSON.parse(await readFile(join(result.client, 'api/status'), 'utf8'));
-    assert.equal(status.hosting, 'cloud-static');
-    assert.equal(status.audioProcessing, 'browser');
-    assert.equal(status.recordingStorage, 'browser');
-    for (const flag of ['harmonizer', 'lyrics', 'cloudLyrics', 'decode']) assert.equal(status[flag], false);
-    const health = JSON.parse(await readFile(join(result.client, 'api/health'), 'utf8'));
-    assert.equal(health.ok, true);
-    assert.equal(health.hosting, 'cloud-static');
+    assert.ok((await readFile(join(output, 'server/index.js'), 'utf8')).includes('libraryAPI'));
     const manifest = JSON.parse(await readFile(join(output, '.openai/hosting.json'), 'utf8'));
     assert.deepEqual(manifest, JSON.parse(await readFile(resolve(projectRoot, '.openai/hosting.json'), 'utf8')));
-    assert.deepEqual(manifest.static, {directory: 'dist/client', not_found_handling: 'none'});
+    assert.equal(manifest.static, undefined);
+    assert.equal(manifest.d1, 'DB');
+    assert.equal(manifest.r2, 'BUCKET');
   } finally {
     await rm(output, { recursive: true, force: true });
   }

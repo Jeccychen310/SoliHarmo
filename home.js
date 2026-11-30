@@ -8,6 +8,7 @@ document.getElementById('homeImport').addEventListener('click',()=>document.getE
 document.querySelectorAll('[data-album]').forEach(button=>button.addEventListener('click',()=>{navigate(-1);chooseAlbum(Number(button.dataset.album));}));
 function openSongLibrary(){
   if(busy||recording||generating)return;
+  if(window.SoliCatalog){window.SoliCatalog.open();return;}
   navigate(-1);
   chooseAlbum(featuredAlbum);
 }

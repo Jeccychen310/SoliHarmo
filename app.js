@@ -363,8 +363,8 @@ $('mixListen').onclick=()=>turnMix(false);$('mixLive').onclick=()=>turnMix(true)
 let lastPortrait='';
 function portrait(t=current()){const rel=t-takeStart,playing=!!player,enters=playing&&['mix','live','harmony'].includes(player.mode)&&activeStems.some(x=>volume(x.id)>.001)&&hearingWindows.some(([a,b])=>rel>=a&&rel<b);const marking=step===1&&held!==null;const state=generating?'think':marking?'mark':enters?'sing':recording?'listen':playing?'play':'idle';const n=marking?['记下这一句','“这里，我会陪你一起唱。”']:enters?['和声加入','“这一拍，我来和你一起唱。”']:recording?[step===1?'认真听你唱':'扶耳机聆听','“你唱，我听着。”']:playing?['跟着节拍','“我在听。”']:generating?['正在织和声','“借你的音色，试着唱另一条旋律。”']:step<=0?['等你选歌','“第一句你先唱。”']:step===4?['准备好了','“音量调好了，就再唱一次吧。”']:step===1?['陪你开唱','“先听听伴奏，准备好就开唱。”']:step===3?['合唱时刻','“这一遍，我们一起听。”']:['等你邀请','“点亮字词，我就在这里加入。”'];const key=state+n[0];if(key===lastPortrait)return;lastPortrait=key;$('companion').dataset.state=state;set('portraitState',n[0]);set('companionCopy',n[1]);}
 let hearingWindows=[];
-async function loadBuiltInSong(index){
- const preset=builtInSongs[index];
+async function loadBuiltInSong(index,cloudPreset=null){
+ const preset=cloudPreset||builtInSongs[index];
  if(!preset||busy||recording||generating)return;
  if(ref&&!confirm('换歌会替换当前录音，继续吗？'))return;
  busy=true;render();set('backInfo',`正在准备《${preset.title}》…`);set('homeStatus',`正在准备《${preset.title}》，稍等就好…`);
