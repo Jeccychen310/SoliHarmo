@@ -32,7 +32,7 @@
    const artwork=document.createElement('div');artwork.className='song-art';
    const vinyl=document.createElement('span');vinyl.className='song-vinyl';vinyl.setAttribute('aria-hidden','true');
    const sleeve=document.createElement('div');sleeve.className='song-sleeve';
-   const image=document.createElement('img');image.src=song.cover;image.alt=`《${song.title}》歌曲意象插画`;image.width=240;image.height=240;image.decoding='async';
+   const image=document.createElement('img');image.src=song.cover;image.alt=`《${song.title}》歌曲封面`;image.width=240;image.height=240;image.decoding='async';
    sleeve.append(image);artwork.append(vinyl,sleeve);
    const tag=document.createElement('span');tag.className='song-cover-tag';tag.textContent=song.acapella?'经典重唱':'伴奏已备好';artwork.append(tag);
    const info=document.createElement('div');info.className='song-info';

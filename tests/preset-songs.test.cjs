@@ -95,7 +95,7 @@ test('BY2 preset loads external audio and original LRC into a fresh recording se
   assert.equal(context.bed, decoded);
   assert.equal(context.songName, '我知道');
   assert.equal(elements.get('recordArtist').textContent, 'BY2 · 内置伴奏');
-  assert.equal(elements.get('recordCover').src, 'assets/cover-wo-zhidao-painted.jpg');
+  assert.equal(elements.get('recordCover').src, 'assets/cover-wo-zhidao-album.jpg');
   assert.equal(context.lyricName, '内置歌词 · 我知道');
   assert.deepEqual(plain(context.lyricRef), lyrics.parse(by2Lyrics));
   assert.equal(context.ref, null);
@@ -188,7 +188,7 @@ test('Dou Quan preset loads its audio, artist, artwork and complete supplied LRC
   assert.equal(context.bed, decoded);
   assert.equal(context.songName, '兜圈');
   assert.equal(elements.get('recordArtist').textContent, '林宥嘉 · 内置伴奏');
-  assert.equal(elements.get('recordCover').src, 'assets/cover-dou-quan-painted.jpg');
+  assert.equal(elements.get('recordCover').src, 'assets/cover-dou-quan-album.jpg');
   assert.equal(context.lyricName, '内置歌词 · 兜圈');
   assert.deepEqual(plain(context.lyricRef), lyrics.parse(douQuanLyrics));
   assert.deepEqual(calls.navigation, [1]);

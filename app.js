@@ -13,14 +13,14 @@ const micMeter=window.StudioMicMeter?.create($('micInputMeter'));
 // Catalog entries carry their own audio, original LRC and display metadata.
 const builtInSongs=Object.freeze({
   2:{title:'Back to December',artist:'Taylor Swift',cover:'assets/cover-winter.svg',audioElement:'builtInSong',lyricsElement:'builtInLyrics'},
-  6:{title:'我知道',artist:'BY2',cover:'assets/cover-wo-zhidao-painted.jpg',audioUrl:'assets/wo-zhidao.m4a',lyricsUrl:'assets/wo-zhidao.lrc',lyricsNote:'当前歌词到 2:20，后半段待补充。'},
-  7:{title:'兜圈',artist:'林宥嘉',cover:'assets/cover-dou-quan-painted.jpg',audioUrl:'assets/dou-quan.m4a',lyricsUrl:'assets/dou-quan.lrc'}
+  6:{title:'我知道',artist:'BY2',cover:'assets/cover-wo-zhidao-album.jpg',audioUrl:'assets/wo-zhidao.m4a',lyricsUrl:'assets/wo-zhidao.lrc',lyricsNote:'当前歌词到 2:20，后半段待补充。'},
+  7:{title:'兜圈',artist:'林宥嘉',cover:'assets/cover-dou-quan-album.jpg',audioUrl:'assets/dou-quan.m4a',lyricsUrl:'assets/dou-quan.lrc'}
 });
 const featuredAlbum=7;
 // Named classics have a clear a cappella route until accompaniment is supplied.
 const acapellaSongs=Object.freeze({
-  0:{title:'后来',artist:'刘若英',cover:'assets/cover-houlai.jpg',tag:'传唱经典',acapella:true},
-  1:{title:'江南',artist:'林俊杰',cover:'assets/cover-jiangnan.jpg',tag:'华语金曲',acapella:true},
+  0:{title:'后来',artist:'刘若英',cover:'assets/cover-houlai-album.jpg',tag:'传唱经典',acapella:true},
+  1:{title:'江南',artist:'林俊杰',cover:'assets/cover-jiangnan-album.jpg',tag:'华语金曲',acapella:true},
   3:{title:'小幸运',artist:'田馥甄',cover:'assets/cover-amber.svg',tag:'青春回忆',acapella:true},
   4:{title:'晴天',artist:'周杰伦',cover:'assets/cover-coast.svg',tag:'校园回忆',acapella:true},
   5:{title:'遇见',artist:'孙燕姿',cover:'assets/cover-night.svg',tag:'温柔情歌',acapella:true}

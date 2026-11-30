@@ -1,4 +1,18 @@
-# SoliHarmo · 歌曲意象插画
+# SoliHarmo · 封面素材说明
+## 当前专辑封面
+
+以下四张图片由用户提供并指定歌曲对应关系。仅转换为 JPEG 网页编码，保留原图内容、文字与比例；首页推荐、榜单、曲库和录音页共用同一份资源，以 contain 显示完整封面。
+
+| 歌曲 | 当前资源 | 用户附件 |
+| --- | --- | --- |
+| 后来 | assets/cover-houlai-album.jpg | codex-clipboard-03ec8c8c-90ed-460c-8718-4a18b4f6c4a5.png |
+| 江南 | assets/cover-jiangnan-album.jpg | codex-clipboard-c9818275-dab3-477f-b64e-82986e7a2810.png |
+| 兜圈 | assets/cover-dou-quan-album.jpg | codex-clipboard-fe250270-3907-44e6-9cf6-fae43372030f.png |
+| 我知道 | assets/cover-wo-zhidao-album.jpg | codex-clipboard-da68c040-8834-4c1b-afaf-7c00f62743f3.png |
+
+## 历史意象插画（已从这四首歌替换）
+
+以下记录保留生成来源，当前四首推荐歌曲已不使用这些插画。
 
 使用内置 imagegen 生成，面向推荐卡片；不是官方专辑封面。JPEG 为同一图像的网页编码版本，原始生成图保留在工作素材中。未生成或下载歌曲伴奏、歌词。
 
