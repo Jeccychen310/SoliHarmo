@@ -7,7 +7,7 @@ from urllib.error import HTTPError
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent / 'web'
 URL = os.getenv('HARMONIZER_URL', '').strip()
 MODEL = os.getenv('HARMONIZER_VOICE', '').strip()
 MODEL_LOCK = threading.Lock()
@@ -48,7 +48,7 @@ class Handler(BaseHTTPRequestHandler):
         if route in ('/', '/index.html'):
             self.send((ROOT/'index.html').read_bytes(), 'text/html; charset=utf-8')
         elif route == '/api/status':
-            self.send(json.dumps({'app': 'duet-studio-pixel', 'harmonizer': bool(URL and MODEL), 'lyrics': bool(LYRICS_MODEL), 'cloudLyrics': bool(OPENAI_KEY), 'decode': bool(shutil.which('ffmpeg'))}).encode(), 'application/json')
+            self.send(json.dumps({'app': 'soliharmo', 'harmonizer': bool(URL and MODEL), 'lyrics': bool(LYRICS_MODEL), 'cloudLyrics': bool(OPENAI_KEY), 'decode': bool(shutil.which('ffmpeg'))}).encode(), 'application/json')
         elif route in PUBLIC_FILES or re.fullmatch(r'/assets/[a-z0-9-]+\.(?:svg|png|jpg|lrc|m4a|mp3|wav|ogg|flac)', route):
             file = (ROOT / route.lstrip('/')).resolve()
             types = {'.html': 'text/html; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',

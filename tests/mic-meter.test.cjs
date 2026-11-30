@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {measure, classify, create} = require('../mic-meter.js');
+const {measure, classify, create} = require('../web/mic-meter.js');
 
 function hub(properties = {}) {
   const listeners = new Map();

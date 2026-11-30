@@ -2,8 +2,8 @@
 cd /d "%~dp0"
 where py >nul 2>&1
 if errorlevel 1 (
-    python start-studio.py
+    python local\start-studio.py
 ) else (
-    py start-studio.py
+    py local\start-studio.py
 )
 pause

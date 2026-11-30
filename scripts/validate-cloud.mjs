@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir, lstat } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { projectRoot, publicFiles, CLOUD_STATUS } from './build-cloud.mjs';
+import { projectRoot, publicFiles, CLOUD_STATUS, WEB_DIR } from './build-cloud.mjs';
 
 const out = resolve(projectRoot, 'dist'), client = resolve(out, 'client');
 const manifest = JSON.parse(await readFile(resolve(out, '.openai/hosting.json'), 'utf8'));
@@ -11,7 +11,7 @@ assert.equal(manifest.static, undefined);
 assert.equal(manifest.d1, 'DB');
 assert.equal(manifest.r2, 'BUCKET');
 const files = await publicFiles(projectRoot);
-for (const file of files) assert.deepEqual(await readFile(resolve(client, file)), await readFile(resolve(projectRoot, file)), `Asset bytes differ: ${file}`);
+for (const file of files) assert.deepEqual(await readFile(resolve(client, file)), await readFile(resolve(projectRoot, WEB_DIR, file)), `Asset bytes differ: ${file}`);
 
 async function walk(directory, prefix = '') {
   const result = [];

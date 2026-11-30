@@ -4,7 +4,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {execFileSync} = require('node:child_process');
 const path = require('node:path');
-const diary = require('../diary.js');
+const diary = require('../web/diary.js');
 const stamp = (y,m,d,h=12,minute=0,second=0) => new Date(y,m-1,d,h,minute,second).getTime();
 const take = (id, day, duration=60) => ({id, title:'test', at:stamp(2026,11,day), duration});
 
@@ -63,7 +63,7 @@ test('calendar and streak work across a year boundary', () => {
 });
 
 test('local midnight split respects a 23-hour DST day', () => {
-  const source=`const d=require(${JSON.stringify(path.resolve(__dirname,'../diary.js'))});console.log(JSON.stringify(d.splitDays(new Date(2026,2,8).getTime(),26*3600)))`;
+  const source=`const d=require(${JSON.stringify(path.resolve(__dirname,'../web/diary.js'))});console.log(JSON.stringify(d.splitDays(new Date(2026,2,8).getTime(),26*3600)))`;
   const parts=JSON.parse(execFileSync(process.execPath,['-e',source],{env:{...process.env,TZ:'America/New_York'},encoding:'utf8'}));
   assert.deepEqual(parts,[{day:'2026-03-08',seconds:23*3600},{day:'2026-03-09',seconds:3*3600}]);
 });
@@ -80,7 +80,7 @@ function browserAPI(storageFails = false) {
   const values=new Map();
   const win={document:{},localStorage:{getItem:key=>{if(storageFails)throw Error('denied');return values.get(key)||null;},setItem:(key,value)=>{if(storageFails)throw Error('quota');values.set(key,value);}},addEventListener(){},dispatchEvent(){}};
   const context={window:win,globalThis:win,CustomEvent:class{constructor(name,options){this.type=name;this.detail=options.detail;}},Blob,setTimeout,clearTimeout,Date,Intl,URL,console};
-  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../diary.js'),'utf8'),context);
+  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../web/diary.js'),'utf8'),context);
   return {api:win.HarmonyDiary,values};
 }
 

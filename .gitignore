@@ -1,6 +1,6 @@
 node_modules/
 dist/
-.duet-env/
+.venv/
 .studio-port
 .DS_Store
 __pycache__/

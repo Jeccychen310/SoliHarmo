@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 // The official single-file module is built for web/worker. Its only required
 // environment marker is supplied here; all processing below uses real WASM.
 globalThis.WorkerGlobalScope ??= class WorkerGlobalScope {};
-const noise = require('../noise-engine.js');
+const noise = require('../web/noise-engine.js');
 
 function voice(sampleRate, seconds = 1.7) {
   const output = new Float32Array(Math.round(sampleRate * seconds));

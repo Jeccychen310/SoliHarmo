@@ -4,10 +4,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const lyrics = require('../harmony-lyrics.js');
+const lyrics = require('../web/harmony-lyrics.js');
 
 // Exercise the shipped loaders and session reset; replace only browser/audio I/O.
-const root = path.join(__dirname, '..');
+const root = path.join(__dirname, '../web');
 const source = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const by2Lyrics = fs.readFileSync(path.join(root, 'assets/wo-zhidao.lrc'), 'utf8');

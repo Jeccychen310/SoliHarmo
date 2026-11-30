@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const pitch = require('../pitch-engine.js');
+const pitch = require('../web/pitch-engine.js');
 
 function sine(sampleRate, frequency = 220, seconds = 2) {
   return Float32Array.from({ length: Math.round(sampleRate * seconds) },
@@ -169,8 +169,8 @@ test('bundled scripts also load without CommonJS or a CDN in a browser-worker gl
     fetch() { throw new Error('Bundled renderer must not fetch remote assets'); }
   });
   vm.runInContext('self = globalThis', context);
-  const vendor = fs.readFileSync(path.join(__dirname, '../vendor/signalsmith-stretch-1.3.2.js'), 'utf8');
-  const adapter = fs.readFileSync(path.join(__dirname, '../pitch-engine.js'), 'utf8');
+  const vendor = fs.readFileSync(path.join(__dirname, '../web/vendor/signalsmith-stretch-1.3.2.js'), 'utf8');
+  const adapter = fs.readFileSync(path.join(__dirname, '../web/pitch-engine.js'), 'utf8');
   vm.runInContext(vendor, context);
   vm.runInContext(adapter, context);
   const output = await context.StudioPitchEngine.render(sine(24000), { sampleRate: 24000, semitones: 9 });

@@ -123,14 +123,14 @@ test('malformed and encoded traversal requests are rejected', async () => {
 });
 
 test('public allowlist includes pinned audio engines and licenses without exposing other vendor files', async () => {
-  const fixture = await mkdtemp(join(tmpdir(), 'duet-public-files-test-'));
+  const fixture = await mkdtemp(join(tmpdir(), 'soliharmo-public-files-test-'));
   try {
-    await mkdir(join(fixture, 'assets'));
-    await mkdir(join(fixture, 'vendor/rnnoise'), {recursive: true});
-    await writeFile(join(fixture, 'vendor/development.js'), 'private development helper');
-    await writeFile(join(fixture, 'vendor/rnnoise/model-debug.json'), '{"debug":true}');
-    await writeFile(join(fixture, 'assets/unlisted.json'), '{}');
-    await writeFile(join(fixture, 'assets/cover.svg'), '<svg/>');
+    await mkdir(join(fixture, 'web/assets'), {recursive: true});
+    await mkdir(join(fixture, 'web/vendor/rnnoise'), {recursive: true});
+    await writeFile(join(fixture, 'web/vendor/development.js'), 'private development helper');
+    await writeFile(join(fixture, 'web/vendor/rnnoise/model-debug.json'), '{"debug":true}');
+    await writeFile(join(fixture, 'web/assets/unlisted.json'), '{}');
+    await writeFile(join(fixture, 'web/assets/cover.svg'), '<svg/>');
     const files = await publicFiles(fixture);
     for (const file of audioEngineFiles) assert.ok(files.includes(file), `Missing audio runtime: ${file}`);
     assert.deepEqual(files.filter(file => file.startsWith('vendor/')).sort(), [...vendorFiles].sort());
@@ -142,7 +142,7 @@ test('public allowlist includes pinned audio engines and licenses without exposi
 });
 
 test('the cloud build ships exact engines, licenses and original accompaniment bytes as static assets', async () => {
-  const output = await mkdtemp(join(tmpdir(), 'duet-cloud-test-'));
+  const output = await mkdtemp(join(tmpdir(), 'soliharmo-cloud-test-'));
   try {
     await mkdir(join(output, 'server'));
     await writeFile(join(output, 'server/index.js'), 'obsolete worker');
@@ -157,7 +157,7 @@ test('the cloud build ships exact engines, licenses and original accompaniment b
       assert.ok(files.includes(file), `Missing deployed asset: ${file}`);
     }
     for (const file of files) {
-      assert.deepEqual(await readFile(join(result.client, file)), await readFile(resolve(projectRoot, file)), file);
+      assert.deepEqual(await readFile(join(result.client, file)), await readFile(resolve(projectRoot, 'web', file)), file);
     }
     assert.deepEqual(await listFiles(result.client), [...files].sort());
     for (const privateFile of ['server.py', '.env', 'README.md', 'worker/index.js', 'tests/cloud.test.mjs', '.openai/hosting.json']) {
@@ -175,7 +175,7 @@ test('the cloud build ships exact engines, licenses and original accompaniment b
 });
 
 test('the cloud build refuses to clean source directories', async () => {
-  for (const directory of [projectRoot, resolve(projectRoot, '..'), resolve(projectRoot, 'assets')]) {
+  for (const directory of [projectRoot, resolve(projectRoot, '..'), resolve(projectRoot, 'web/assets')]) {
     await assert.rejects(buildCloud(projectRoot, directory), /Build output must/);
   }
 });
