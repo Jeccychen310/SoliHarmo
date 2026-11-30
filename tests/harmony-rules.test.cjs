@@ -148,15 +148,50 @@ test('out-of-range notes fade instead of flipping the upper voice below the sing
   assert.ok(planned.warnings.some(message => message.includes('范围')));
 });
 
-test('gain carries short consonants and fades longer rests without invalid control points', () => {
+test('pitch confidence never mutes consonants, breath or quiet tails', () => {
   const notes = [60, 60, 60, 60, 60, null, null, 60, ...Array(20).fill(null), 64];
   const points = rules.plan(melody(notes), {voice: 'upper-sixth'}).points;
   assert.ok(points[4].gain > .95);
   assert.equal(points[5].gain, points[4].gain);
   assert.equal(points[6].gain, points[4].gain);
-  assert.equal(points[25].gain, 0);
+  assert.equal(points[25].gain, 1, 'aperiodic sound is not proof of silence; keep the recorded envelope');
   assert.ok(points.at(-1).gain > 0);
   assert.ok(points.every(point => Number.isFinite(point.gain) && Number.isFinite(point.semitones)));
   assert.throws(() => rules.plan(melody([60]), {chords: [{at: 0}]}), /和弦音符/);
   assert.throws(() => rules.plan(melody([60]), {minMidi: 90, maxMidi: 40}), /范围/);
+  const weak = melody(Array(30).fill(60));
+  weak.frames.forEach(frame => { frame.confidence = .74; frame.rms = .003; });
+  assert.ok(rules.plan(weak).points.every(point => point.gain === 1));
+  assert.equal(points[25].f0, points[7].f0, 'hold a reliable formant base through consonants');
+});
+
+test('vibrato at a semitone boundary cannot flip the harmony interval every cycle', () => {
+  const notes = Array.from({length: 150}, (_, i) => 64.45 + .2 * Math.sin(i * .02 * 2 * Math.PI * 6));
+  for (const voice of ['upper-third', 'upper-sixth']) {
+    const points = rules.plan(melody(notes), {voice}).points;
+    assert.equal(new Set(points.map(point => point.semitones)).size, 1);
+    points.forEach((point, i) => assert.ok(Math.abs(point.targetMidi - notes[i] - point.semitones) < 1e-9,
+      'source intonation is retained, not snapped to a grid'));
+  }
+});
+
+test('a sustained ambiguous new note is accepted and backdated; clear fast notes remain immediate', () => {
+  const notes = [...Array(10).fill(64.1), ...Array(12).fill(64.65), ...Array(8).fill(64.9)];
+  const points = rules.plan(melody(notes), {voice: 'upper-third'}).points;
+  assert.ok(points.slice(0, 10).every(point => point.semitones === 3));
+  assert.ok(points.slice(10).every(point => point.semitones === 4), 'confirmed onset must not be delayed');
+  const fast = [64.05, 65.05, 64.05, 65.05];
+  assert.deepEqual(rules.plan(melody(fast), {voice: 'upper-third'}).points.map(p => p.semitones), [3, 4, 3, 4]);
+});
+
+test('isolated octave errors do not cause range dropouts; genuine sustained jumps still obey the range', () => {
+  const analysis = melody([86, 86, 98, 98, 86, 86]);
+  const saved = structuredClone(analysis);
+  const corrected = rules.plan(analysis, {voice: 'upper-sixth', maxMidi: 95});
+  assert.ok(corrected.points.every(point => point.gain === 1 && point.voiced));
+  assert.equal(corrected.rangeLimited, false);
+  assert.deepEqual(analysis, saved);
+  const real = rules.plan(melody([86, 86, 98, 98, 98, 98, 86]), {voice: 'upper-sixth', maxMidi: 95});
+  assert.equal(real.rangeLimited, true);
+  assert.ok(real.points.slice(2, 6).every(point => !point.voiced));
 });

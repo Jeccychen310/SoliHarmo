@@ -7,7 +7,9 @@
   'use strict';
 
   const RN_RATE = 48000, FRAME_SIZE = 480, DELAY = 960;
-  const DEFAULT_AMOUNT = .35;
+  // Singing needs a larger dry contribution than speech: this also bounds the
+  // loss to 1.94 dB when the model rejects a sustained vowel entirely.
+  const DEFAULT_AMOUNT = .20;
   let enginePromise;
 
   function cancelled(signal) {

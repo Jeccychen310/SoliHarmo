@@ -175,6 +175,47 @@
     return {chords, errors};
   }
 
+  // Stabilise the *rule* note, not the recorded waveform: source vibrato and
+  // intonation still pass through the pitch renderer unchanged. Offline lookahead
+  // removes isolated octave errors and backdates confirmed boundary crossings.
+  function melodyControls(frames) {
+    const midi = frames.map(frame => frame.voiced && Number.isFinite(frame.midi) ? frame.midi : null);
+    for (let i = 1; i < midi.length - 1; i++) {
+      if (midi[i - 1] === null || midi[i] === null || Math.abs(Math.abs(midi[i] - midi[i - 1]) - 12) > .6) continue;
+      for (let end = i + 1; end <= Math.min(i + 2, midi.length - 1); end++) {
+        if (midi[end] === null || frames[end].at - frames[i].at > .045 || Math.abs(midi[end] - midi[i - 1]) > .5) continue;
+        if (!midi.slice(i, end).every(value => value !== null && Math.abs(Math.abs(value - midi[i - 1]) - 12) < .6)) break;
+        for (let j = i; j < end; j++) midi[j] += 12 * Math.round((midi[i - 1] - midi[j]) / 12);
+        break;
+      }
+    }
+    const controls = [], pending = [];
+    let stable = null, lastVoicedAt = -Infinity;
+    for (let i = 0; i < frames.length; i++) {
+      const pitch = midi[i], at = frames[i].at;
+      if (pitch === null) { pending.length = 0; controls.push({midi: null, note: stable}); continue; }
+      const candidate = Math.round(pitch);
+      if (stable === null || at - lastVoicedAt > .25) stable = candidate;
+      lastVoicedAt = at;
+      if (candidate === stable) pending.length = 0;
+      else if (Math.abs(pitch - stable) >= .8 || Math.abs(pitch - candidate) <= .18) {
+        // Clear attacks/fast runs need no waiting. Only an ambiguous half-step
+        // boundary needs 100 ms of evidence rather than following every vibrato.
+        stable = candidate; pending.length = 0;
+      } else {
+        if (pending.length && pending[0].note !== candidate) pending.length = 0;
+        pending.push({index: i, at, note: candidate});
+        if (at - pending[0].at >= .1 - 1e-9) {
+          stable = candidate;
+          for (const point of pending) if (controls[point.index]) controls[point.index].note = stable;
+          pending.length = 0;
+        }
+      }
+      controls.push({midi: pitch, note: stable});
+    }
+    return controls;
+  }
+
   function plan(analysis, options = {}) {
     const voice = options.voice ?? 'upper-third';
     if (!Object.hasOwn(voices, voice)) throw new Error('请选择有效的和声声部。');
@@ -187,21 +228,22 @@
       return {...chord, pcs: [...chord.pcs]};
     }).sort((a, b) => a.at - b.at);
     if (chords.some(chord => !Number.isFinite(chord.at) || chord.at < 0 || chord.pcs.some(pc => !Number.isInteger(pc) || pc < 0 || pc > 11))) throw new Error('和弦时间或音符无效。');
-    const frames = analysis.frames || [], points = [], warnings = new Set();
+    const frames = analysis.frames || [], controls = melodyControls(frames), points = [], warnings = new Set();
     const direction = voice === 'lower-third' ? -1 : 1;
-    let chordIndex = -1, lastTarget = null, lastSemitones = direction * (voice === 'upper-sixth' ? 9 : 3), lastVoicedAt = -Infinity;
-    let gain = 0, chordAdjusted = false, rangeLimited = false;
-    for (const frame of frames) {
+    let chordIndex = -1, lastTarget = null, lastSemitones = direction * (voice === 'upper-sixth' ? 9 : 3), lastF0 = 0;
+    let gain = 1, chordAdjusted = false, rangeLimited = false;
+    for (let index = 0; index < frames.length; index++) {
+      const frame = frames[index], control = controls[index];
       const absoluteTime = takeStart + frame.at;
       while (chordIndex + 1 < chords.length && chords[chordIndex + 1].at <= absoluteTime + 1e-9) chordIndex++;
       const chord = chords[chordIndex] || null, chordName = chord?.name || null;
-      let target = null, valid = frame.voiced && Number.isFinite(frame.midi), semitones = lastSemitones;
+      let target = null, valid = control.midi !== null, semitones = lastSemitones;
       if (valid) {
-        const rule = interval(frame.midi, key, voice);
-        semitones = rule.semitones; target = frame.midi + semitones;
+        const rule = interval(control.note, key, voice);
+        semitones = rule.semitones; target = control.midi + semitones;
         if (rule.chromatic) warnings.add('调外经过音保留原旋律的音高偏移。');
         if (chord?.pcs.length) {
-          const rounded = Math.round(frame.midi), cents = frame.midi - rounded, ideal = rounded + semitones;
+          const rounded = control.note, cents = control.midi - rounded, ideal = rounded + semitones;
           const candidates = [];
           for (let note = Math.ceil(minMidi - cents); note <= Math.floor(maxMidi - cents); note++) {
             const shift = note - rounded;
@@ -215,21 +257,19 @@
             if (semitones !== rule.semitones) chordAdjusted = true;
           } else valid = false;
         }
-        if (target < minMidi || target > maxMidi || (target - frame.midi) * direction < 1) valid = false;
+        if (target < minMidi || target > maxMidi || (target - control.midi) * direction < 1) valid = false;
         if (valid) {
-          // Keep each musical interval exact. The audio adapter ramps between
-          // these 20 ms points; holding the old interval could create a wrong note.
-          target = frame.midi + semitones;
-          lastSemitones = semitones; lastTarget = target; lastVoicedAt = frame.at;
-          gain += (clamp(((frame.confidence ?? 1) - .65) / .3, .4, 1) - gain) * .65;
+          target = control.midi + semitones;
+          lastSemitones = semitones; lastTarget = target;
+          lastF0 = 440 * 2 ** ((control.midi - 69) / 12);
+          gain = 1;
         } else { rangeLimited = true; gain *= .35; }
-      } else {
-        const gap = frame.at - lastVoicedAt;
-        // Carry brief consonants, then fade rests rather than hard-gating syllables.
-        if (gap > .06) gain *= clamp(1 - (analysis.hopSeconds || .02) / .08, 0, 1);
-        if (gap > .28 || gain < .005) gain = 0;
       }
-      points.push({at: frame.at, semitones, targetMidi: valid ? target : null, f0: frame.f0 || 0, voiced: !!valid, gain: clamp(gain, 0, 1), chord: chordName});
+      // Missing F0 means "not periodic", not "silent": /s/, /f/, breath and
+      // soft tails remain audible. Denoising handles background noise separately.
+      // Hold the last reliable formant base through consonants instead of toggling
+      // the spectral-envelope estimator between explicit F0 and automatic mode.
+      points.push({at: frame.at, semitones, targetMidi: valid ? target : null, f0: lastF0, voiced: !!valid, gain: clamp(gain, 0, 1), chord: chordName});
     }
     if (chordAdjusted) warnings.add('和弦优先时会调整音程，不保证每个音都是固定三度或六度。');
     if (rangeLimited) warnings.add('部分和声音高超出范围，已淡出这些音。');

@@ -76,7 +76,7 @@
       let voice = input.slice();
       if (options.denoise !== false) {
         const noise = dependency(supplied, 'noise', 'StudioNoiseEngine', './noise-engine.js');
-        voice = await noise.process(voice, {sampleRate, amount: .35, signal,
+        voice = await noise.process(voice, {sampleRate, amount: .20, signal,
           onProgress: value => report('轻度降噪', value * (operation === 'denoise' ? .98 : .25))});
       }
       checkAbort(signal);
@@ -91,7 +91,9 @@
       checkAbort(signal);
       if (!analysis.notes?.length) throw new Error('没听到稳定的人声音高。请靠近麦克风，再唱几句。');
       if (analysis.key?.fallback) throw new Error('这段旋律还不足以判断调性，请手动选择歌曲调性后再生成。');
-      if (!analysis.key?.manual) warnings.add('调性根据这段人声估计；如不合适，可以手动调整。');
+      if (!analysis.key?.manual) warnings.add(analysis.key.confidence < .18
+        ? '这段人声的调性不够明确。若与伴奏不合，请返回「调性与和弦」选择歌曲调性后重新生成。'
+        : '调性根据这段人声估计；如不合适，可以手动调整。');
       report('编排和声', .4);
       const plans = voices.map(id => ({id, plan: rules.plan(analysis, {
         voice: id, key: options.key, chords, takeStart: options.takeStart ?? 0,

@@ -90,8 +90,20 @@ test('default gentle blend reduces stationary noise without a VAD gate or replac
   const source = voice(sampleRate, .731), original = source.slice();
   const wet = await noise.process(source, {sampleRate, amount: 1});
   const gentle = await noise.process(source, {sampleRate});
-  for (let i = 0; i < source.length; i += 37) assert.ok(Math.abs(gentle[i] - (source[i] * .65 + wet[i] * .35)) < 2e-8);
+  for (let i = 0; i < source.length; i += 37) assert.ok(Math.abs(gentle[i] - (source[i] * .8 + wet[i] * .2)) < 2e-8);
   assert.deepEqual(source, original);
+});
+
+test('a high sustained vowel rejected by speech denoising retains at least 78% of its RMS', async () => {
+  const sampleRate = 48000, input = new Float32Array(sampleRate * 2), f0 = 440;
+  for (let h = 1; h * f0 < 8000; h++) {
+    const f = h * f0;
+    const amplitude = .03 * (Math.exp(-.5 * ((f - 700) / 100) ** 2)
+      + .65 * Math.exp(-.5 * ((f - 1250) / 140) ** 2) + .4 * Math.exp(-.5 * ((f - 2600) / 230) ** 2)) / Math.sqrt(h);
+    for (let i = 0; i < input.length; i++) input[i] += amplitude * Math.sin(2 * Math.PI * f * i / sampleRate + h * .37);
+  }
+  const output = await noise.process(input, {sampleRate});
+  assert.ok(rms(output, sampleRate / 2) / rms(input, sampleRate / 2) >= .78, 'gentle mode must preserve sung high notes');
 });
 
 test('mid-process cancellation releases state and a later process remains usable', async () => {

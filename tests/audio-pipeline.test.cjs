@@ -11,7 +11,7 @@ function fixture(settings = {}) {
   const dependencies = {
     noise: {async process(input, options) {
       events.push('denoise');
-      assert.equal(options.amount, .35);
+      assert.equal(options.amount, .20);
       options.onProgress(0);
       for (let i = 0; i < input.length; i++) input[i] *= .5;
       options.onProgress(1);
@@ -190,4 +190,20 @@ test('real RNNoise → rules → Signalsmith produces an aligned sixth from the 
   const frequency = sampleRate * (crossings.length - 1) / (crossings.at(-1) - crossings[0]);
   const expected = 220 * 2 ** (8 / 12);
   assert.ok(Math.abs(1200 * Math.log2(frequency / expected)) < 20, `upper sixth: ${frequency} Hz, expected ${expected}`);
+});
+
+test('real rendering keeps a sustained unvoiced consonant between vowels audible', async () => {
+  globalThis.WorkerGlobalScope ??= class WorkerGlobalScope {};
+  globalThis.self ??= globalThis;
+  globalThis.location ??= {href: 'https://example.test/audio-worker.js'};
+  const sampleRate = 24000, input = new Float32Array(sampleRate * 2);
+  let seed = 1327;
+  for (let i = 0; i < input.length; i++) {
+    const t = i / sampleRate;
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    input[i] = t >= .6 && t < 1.1 ? .12 * (seed / 2147483648 - 1) : .15 * Math.sin(2 * Math.PI * 330 * t);
+  }
+  const result = await pipeline.run(input, {sampleRate, key: C, voices: ['upper-third'], denoise: false});
+  const energy = audio => audio.subarray(sampleRate * .85, sampleRate).reduce((sum, x) => sum + x * x, 0);
+  assert.ok(energy(result.tracks[0].data) / energy(input) > .25, 'a half-second /s/ must not be mistaken for silence');
 });
