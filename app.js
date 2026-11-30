@@ -249,14 +249,14 @@ function syncHarmonySelection(locked=false){
  const chosen=phrases.filter(p=>p.words.some(w=>w.on)).length;
  $('wholeHarmony').setAttribute('aria-pressed',String(selectAllClip));$('partialHarmony').setAttribute('aria-pressed',String(!selectAllClip));
  $('partialHarmonyPanel').hidden=selectAllClip;$('wholeHarmonySummary').hidden=!selectAllClip;
- set('wholeHarmonySummary',ref?`小悠会陪你唱完这次录下的 ${time(ref.duration)}。只处理已录下的部分。`:'录好一段，就能听见我们的和声。');
+ set('wholeHarmonySummary',ref?`小满会陪你唱完这次录下的 ${time(ref.duration)}。只处理已录下的部分。`:'录好一段，就能听见我们的和声。');
  set('selectedLineCount',`已选 ${chosen} / ${phrases.length} 句`);
  $('noWords').disabled=locked||!chosen;
  for(const [i,b] of [...$('phrases').querySelectorAll('.harmony-lyric-line')].entries()){
   const selected=!!phrases[i]?.words[0]?.on;b.disabled=locked;b.setAttribute('aria-pressed',String(selected));b.querySelector('.lyric-check').textContent=selected?'✓':'＋';
  }
  const hasChoice=selectAllClip||chosen>0;$('generate').disabled=!ref||locked||!hasChoice;
- const next=generating?'小悠正在准备和声…':selectAllClip?'用你的原声，陪你唱这一段。':chosen?`这 ${chosen} 句，让小悠陪你唱。`:phrases.length?'点亮想加和声的整句歌词。':'导入带时间戳的 LRC，就能按句选择。';
+ const next=generating?'小满正在准备和声…':selectAllClip?'用你的原声，陪你唱这一段。':chosen?`这 ${chosen} 句，让小满陪你唱。`:phrases.length?'点亮想加和声的整句歌词。':'导入带时间戳的 LRC，就能按句选择。';
  if($('selectionNext').textContent!==next)set('selectionNext',next);
 }
 function renderPhrases(){
@@ -318,7 +318,7 @@ function drawMixer(){const root=$('mixer');root.replaceChildren();const tracks=[
 function turnMix(live){const playing=!!player,at=current();liveMix=live;$('mixLive').setAttribute('aria-pressed',String(live));$('mixListen').setAttribute('aria-pressed',String(!live));if(playing)playAt(activeMode(),at);else render()}
 $('mixListen').onclick=()=>turnMix(false);$('mixLive').onclick=()=>turnMix(true);
 let lastPortrait='';
-function portrait(t=current()){const rel=t-takeStart,playing=!!player,enters=playing&&['mix','live','harmony'].includes(player.mode)&&activeStems.some(x=>volume(x.id)>.001)&&hearingWindows.some(([a,b])=>rel>=a&&rel<b);const marking=step===1&&held!==null;const state=marking?'mark':enters?'sing':recording?'listen':playing?'play':'idle';const n=marking?['记下这一句','“这里，我会陪你一起唱。”']:enters?['和声加入','“这一拍，我来和你一起唱。”']:recording?[step===1?'认真听你唱':'扶耳机聆听','“你唱，我听着。”']:playing?['跟着节拍','“我在听。”']:generating?['正在配和声','“马上就好。”']:step<=0?['等你选歌','“第一句你先唱。”']:step===4?['准备好了','“音量调好了，就再唱一次吧。”']:step===1?['陪你开唱','“先听听伴奏，准备好就开唱。”']:['在这里','“需要我的地方，点亮就好。”'];const key=state+n[0];if(key===lastPortrait)return;lastPortrait=key;$('companion').dataset.state=state;set('portraitState',n[0]);set('companionCopy',n[1]);}
+function portrait(t=current()){const rel=t-takeStart,playing=!!player,enters=playing&&['mix','live','harmony'].includes(player.mode)&&activeStems.some(x=>volume(x.id)>.001)&&hearingWindows.some(([a,b])=>rel>=a&&rel<b);const marking=step===1&&held!==null;const state=generating?'think':marking?'mark':enters?'sing':recording?'listen':playing?'play':'idle';const n=marking?['记下这一句','“这里，我会陪你一起唱。”']:enters?['和声加入','“这一拍，我来和你一起唱。”']:recording?[step===1?'认真听你唱':'扶耳机聆听','“你唱，我听着。”']:playing?['跟着节拍','“我在听。”']:generating?['正在织和声','“借你的音色，试着唱另一条旋律。”']:step<=0?['等你选歌','“第一句你先唱。”']:step===4?['准备好了','“音量调好了，就再唱一次吧。”']:step===1?['陪你开唱','“先听听伴奏，准备好就开唱。”']:step===3?['合唱时刻','“这一遍，我们一起听。”']:['等你邀请','“点亮一句，我就在这里加入。”'];const key=state+n[0];if(key===lastPortrait)return;lastPortrait=key;$('companion').dataset.state=state;set('portraitState',n[0]);set('companionCopy',n[1]);}
 let hearingWindows=[];
 async function loadBuiltInSong(index){
  const preset=builtInSongs[index];

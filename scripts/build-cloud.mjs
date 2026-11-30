@@ -8,6 +8,7 @@ export const PUBLIC_FILES = [
   'asr-worker.js', 'mic-meter.js', 'harmony-lyrics.js',
   'audio-engine.js', 'audio-worker.js', 'audio-pipeline.js',
   'harmony-rules.js', 'noise-engine.js', 'pitch-engine.js',
+  'story.js', 'story.css', 'product.html', 'product.md', 'flow.html',
 ];
 // Ship only these pinned engines and their notices; vendor/ is not a public directory wildcard.
 export const PUBLIC_VENDOR_FILES = [

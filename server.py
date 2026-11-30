@@ -19,7 +19,7 @@ OPENAI_KEY=os.getenv('OPENAI_API_KEY','').strip()
 CLOUD_MODEL='gpt-transcribe'
 CLOUD_LIMIT=threading.BoundedSemaphore(3)
 PUBLIC_FILES = frozenset({
-    '/theme.css', '/workflow.css', '/diary.js', '/app.js', '/home.js',
+    '/story.js', '/story.css', '/product.html', '/product.md', '/flow.html', '/theme.css', '/workflow.css', '/diary.js', '/app.js', '/home.js',
     '/asr-worker.js', '/mic-meter.js', '/harmony-lyrics.js',
     '/audio-engine.js', '/audio-worker.js', '/audio-pipeline.js',
     '/harmony-rules.js', '/noise-engine.js', '/pitch-engine.js',
@@ -51,7 +51,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send(json.dumps({'app': 'duet-studio-pixel', 'harmonizer': bool(URL and MODEL), 'lyrics': bool(LYRICS_MODEL), 'cloudLyrics': bool(OPENAI_KEY), 'decode': bool(shutil.which('ffmpeg'))}).encode(), 'application/json')
         elif route in PUBLIC_FILES or re.fullmatch(r'/assets/[a-z0-9-]+\.(?:svg|lrc|m4a|mp3|wav|ogg|flac)', route):
             file = (ROOT / route.lstrip('/')).resolve()
-            types = {'.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+            types = {'.html': 'text/html; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
                      '.mjs': 'text/javascript; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml',
                      '.lrc': 'text/plain; charset=utf-8', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg',
                      '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.flac': 'audio/flac'}
