@@ -333,3 +333,58 @@ body:not([data-page="0"]) .mixer-note { color: #6a7480; }
   body:not([data-page="0"]) .companion .art img,
   body:not([data-page="0"]) .companion .musicnote { animation: none; }
 }
+
+/* Keep the words beside the recording controls, within the same sightline. */
+body[data-page="1"] .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+body[data-page="1"] #step1:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "heading heading"
+    "song song"
+    "deck lyrics"
+    "controls lyrics"
+    "help lyrics"
+    "status lyrics"
+    "example lyrics"
+    "continue import";
+  column-gap: 24px;
+  align-items: start;
+}
+body[data-page="1"] #step1 > * { min-width: 0; }
+body[data-page="1"] .rec-heading { grid-area: heading; }
+body[data-page="1"] .rec-song { grid-area: song; margin: 0 0 22px; }
+body[data-page="1"] .rec-song h1 { font-size: clamp(27px, 2.6vw, 36px); }
+body[data-page="1"] .record-deck { grid-area: deck; }
+body[data-page="1"] .rec-controls { grid-area: controls; grid-template-columns: 1fr 1.2fr; gap: 10px; margin-top: 16px; }
+body[data-page="1"] .rec-controls .mark-action { grid-column: 1 / -1; min-height: 44px; }
+body[data-page="1"] #markStatus { grid-area: help; margin: 10px 0 8px; }
+body[data-page="1"] #recInfo { grid-area: status; margin: 0 0 10px; overflow-wrap: anywhere; }
+body[data-page="1"] #recInfo:empty { display: none; }
+body[data-page="1"] #exampleTake { grid-area: example; justify-self: start; }
+body[data-page="1"] #useTake { grid-area: continue; justify-self: start; margin-top: 12px; }
+body[data-page="1"] .singalong { grid-area: lyrics; align-self: stretch; display: flex; flex-direction: column; }
+body[data-page="1"] .singalong-head { align-items: center; }
+body[data-page="1"] .singalong-head h2 { margin: 0; }
+body[data-page="1"] .singalong-head > span { font-size: 12px; }
+body[data-page="1"] .record-lyrics-window { height: clamp(320px, 42vh, 420px); min-height: 320px; flex: 1 1 auto; padding: 32px 0; }
+body[data-page="1"] .record-lyric-line { font-size: 18px; line-height: 1.65; padding: 12px 14px; }
+body[data-page="1"] .record-lyric-line.active { font-size: 21px; }
+body[data-page="1"] #step1 .lyric-import { grid-area: import; margin-top: 8px; }
+body[data-page="1"] .companion { display: grid; grid-template-columns: 80px minmax(0, 1fr); align-items: center; }
+body[data-page="1"] .companion::before,
+body[data-page="1"] .companion .portrait-label { display: none; }
+body[data-page="1"] .companion .art { aspect-ratio: 1; padding: 8px; border-bottom: 0; }
+body[data-page="1"] .caption { padding: 10px 16px; }
+body[data-page="1"] .caption strong { font-size: 16px; }
+body[data-page="1"] .caption p { margin: 2px 0 0; }
+
+@media (max-width: 860px) {
+  body[data-page="1"] #step1:not([hidden]) { display: block; }
+  body[data-page="1"] .rec-song { margin-top: 16px; }
+  body[data-page="1"] .singalong { margin-top: 16px; }
+  body[data-page="1"] .record-lyrics-window { height: 260px; min-height: 0; flex: none; padding: 28px 0; }
+  body[data-page="1"] .record-lyric-line { font-size: 17px; padding-inline: 8px; }
+  body[data-page="1"] .record-lyric-line.active { font-size: 19px; }
+  body[data-recording="true"][data-page="1"] .record-lyrics-window { height: 220px; padding: 28px 0; }
+}
