@@ -8,7 +8,7 @@
 
 录下自己的声音，选好另一条旋律在哪个字加入，让同一种音色陪自己合唱。
 
-[在线体验](https://soliharmo.juicythyme6.chatgpt.site) · [使用说明](docs/user-guide.md) · [和声引擎](docs/audio-engine.md) · [产品手记](web/product.md)
+[在线体验](https://rayford295.github.io/SoliHarmo/) · [使用说明](docs/user-guide.md) · [和声引擎](docs/audio-engine.md) · [产品手记](web/product.md)
 
 <img src="docs/images/home.png" width="820" alt="SoliHarmo 首页">
 
@@ -42,8 +42,8 @@ macOS 可以双击 `启动录音室.command`，Windows 可以双击 `start-windo
 ## 和声是怎么生成的
 
 ```
-原声 ──► 轻度降噪 ──► 音高与调性分析 ──► 共振峰保护移调 ──► 按所选字词加入 ──► 混音
-         RNNoise       harmony-rules      Signalsmith Stretch     LRC 时间轴
+原声 ─► 轻度降噪 ─► 音高与调性分析 ─► 共振峰保护移调 ─► 按所选字词加入 ─► 人味润色 ─► 混音
+        RNNoise      harmony-rules     Signalsmith Stretch    LRC 时间轴      voice-humanizer
 ```
 
 和声是对你自己录音的变调处理，不是另一个人声合成模型。细节和已知局限见 [docs/audio-engine.md](docs/audio-engine.md)。
@@ -56,7 +56,7 @@ worker/     云端入口：公共曲库 API 和曲库工作台
 local/      本机服务和启动器（Python）
 scripts/    构建、校验和本地预览脚本
 drizzle/    曲库数据库迁移
-tests/      115 个回归测试
+tests/      122 个回归测试
 docs/       使用说明、引擎、部署、曲库和插画文档
 ```
 
@@ -78,19 +78,11 @@ npm run dev         # 本地预览曲库工作台
 
 ## 路线图
 
-下一阶段来自试用反馈，分两个方向。
-
-**和声质量**
-
-- [ ] 更清晰流畅：减少断续和处理痕迹
-- [ ] 更像人：加入自然的音高起伏、时间错位和力度变化
-- [ ] 更像自己：更好地保留本人音色
-
-**小满的形象**
-
-- [ ] 不用点击也会动：待机时眨眼、摇头晃脑、跟着节拍律动
-- [ ] 加入特效，对录音、生成和试听状态做出反应
-- [ ] 重新设计外观
+- [x] 和声更像第二遍演唱：每个声部晚 16 到 27 毫秒进入，音高有不到 15 音分的缓慢起伏
+- [x] 和声更干净：削掉移调带来的低频浑浊和刺耳的高频，主唱保持最清楚
+- [x] 小满不用点击也会动：摇头晃脑、小跳、歪头，跟着鼠标看，随状态飘出音符和花瓣
+- [ ] 更像自己的音色：现在靠共振峰保护，下一步评估音色模型
+- [ ] 小满的新立绘和口型
 
 ## 致谢
 

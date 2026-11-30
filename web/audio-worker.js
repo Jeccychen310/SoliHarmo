@@ -3,6 +3,7 @@ import './vendor/signalsmith-stretch-1.3.2.js';
 import './noise-engine.js';
 import './pitch-engine.js';
 import './harmony-rules.js';
+import './voice-humanizer.js';
 import './audio-pipeline.js';
 
 let busy = false;

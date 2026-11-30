@@ -7,7 +7,7 @@ import { createWorker } from '../worker/index.js';
 import { buildCloud, projectRoot, publicFiles } from '../scripts/build-cloud.mjs';
 
 const audioEngineFiles = [
-  'audio-engine.js', 'audio-worker.js', 'audio-pipeline.js',
+  'audio-engine.js', 'audio-worker.js', 'audio-pipeline.js', 'voice-humanizer.js',
   'harmony-rules.js', 'noise-engine.js', 'pitch-engine.js',
 ];
 const vendorFiles = [

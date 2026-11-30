@@ -115,7 +115,12 @@
           });
           checkAbort(signal);
           if (!(rendered instanceof Float32Array) || rendered.length !== voice.length) throw new Error('移调引擎返回的音频长度不正确。');
-          const data = applyGain(rendered, plan.points, sampleRate, signal);
+          let data = applyGain(rendered, plan.points, sampleRate, signal);
+          // A second take is never sample-locked to the lead: enter late, drift a little.
+          if (options.humanize !== false) {
+            data = dependency(supplied, 'humanizer', 'StudioVoiceHumanizer', './voice-humanizer.js').process(data, {sampleRate, voice: id, signal});
+            if (!(data instanceof Float32Array) || data.length !== voice.length) throw new Error('和声润色返回的音频长度不正确。');
+          }
           tracks.push({id, label: labels[id], data, on: true});
         }
       } finally { engine.dispose(); }

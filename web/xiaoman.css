@@ -1,0 +1,60 @@
+/* Xiaoman is alive without being clicked: she sways, hops, follows the pointer
+   and sheds notes and petals. story.css keeps her poses and click reactions;
+   this file only adds the always-on layer. The wrapper animates `transform`,
+   one-off actions animate `scale`, `rotate` and `translate`, so they stack. */
+body .companion-stage .companion-touch{
+  --xm-sway:3deg;--xm-lift:-5px;
+  animation:xm-bob 3.2s ease-in-out infinite;
+  rotate:calc(var(--xm-look,0)*3.5deg);
+  translate:calc(var(--xm-look,0)*4px) calc(var(--companion-level,0)*-6px);
+  transition:rotate .6s ease-out,translate .22s ease-out;
+}
+body[data-companion-activity="listen"] .companion-stage .companion-touch,
+body[data-companion-activity="mark"] .companion-stage .companion-touch{--xm-sway:1.5deg;--xm-lift:-3px;animation-duration:4.2s}
+body[data-companion-activity="think"] .companion-stage .companion-touch{--xm-sway:4deg;--xm-lift:-2px;animation-duration:5.4s}
+body[data-companion-activity="sing"] .companion-stage .companion-touch{--xm-sway:5deg;--xm-lift:-8px;animation-duration:1.5s}
+body .companion-stage .companion-touch[data-xm-act="hop"]{animation:xm-bob 3.2s ease-in-out infinite,xm-hop .95s cubic-bezier(.3,.7,.3,1)}
+body .companion-stage .companion-touch[data-xm-act="wiggle"]{animation:xm-bob 3.2s ease-in-out infinite,xm-wiggle 1s ease-in-out}
+body .companion-stage .companion-touch[data-xm-act="tilt"]{animation:xm-bob 3.2s ease-in-out infinite,xm-tilt 1.5s ease-in-out}
+#miniCompanion{animation:xm-mini 3.2s ease-in-out infinite;transform-origin:50% 85%}
+
+/* A soft stage: halo behind her, shadow under her. */
+.xm-halo,.xm-shadow{position:absolute;pointer-events:none;z-index:0}
+.xm-halo{inset:6% 4% 10%;border-radius:50%;background:radial-gradient(circle,#f3d9e4b0 0,#cfe0f08c 42%,transparent 70%);animation:xm-halo 4.8s ease-in-out infinite}
+.xm-shadow{left:24%;right:24%;bottom:1%;height:7%;border-radius:50%;background:radial-gradient(ellipse,#6f6a8040,transparent 70%);animation:xm-shadow 1.6s ease-in-out infinite}
+body[data-page="1"] .xm-halo{background:radial-gradient(circle,#8fb7d455 0,#b99bc93d 45%,transparent 70%)}
+body[data-companion-activity="sing"] .xm-halo{animation-duration:1.5s}
+
+/* Notes, petals and sparkles are spawned by xiaoman.js and remove themselves. */
+.xm-particle{position:absolute;left:var(--x);top:var(--y);z-index:3;pointer-events:none;font-size:var(--size,18px);line-height:1;color:var(--tint,#b98aa6);opacity:0;animation:xm-rise var(--life,2s) ease-out forwards;text-shadow:0 0 8px #fff9}
+
+@keyframes xm-bob{
+  0%,100%{transform:rotate(calc(var(--xm-sway)*-1)) translateY(0)}
+  25%{transform:rotate(0deg) translateY(var(--xm-lift))}
+  50%{transform:rotate(var(--xm-sway)) translateY(0)}
+  75%{transform:rotate(0deg) translateY(var(--xm-lift))}
+}
+@keyframes xm-hop{0%,100%{scale:1 1;translate:0 0}18%{scale:1.07 .9;translate:0 3px}46%{scale:.95 1.08;translate:0 -18px}72%{scale:1.05 .94;translate:0 0}86%{scale:.99 1.02}}
+@keyframes xm-wiggle{0%,100%{rotate:0deg}18%{rotate:-8deg}38%{rotate:7deg}58%{rotate:-5deg}78%{rotate:4deg}}
+@keyframes xm-tilt{0%,100%{rotate:0deg}28%,72%{rotate:10deg}}
+@keyframes xm-mini{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-1px)}}
+@keyframes xm-halo{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:.95;transform:scale(1.04)}}
+@keyframes xm-shadow{0%,100%{transform:scaleX(1);opacity:.9}50%{transform:scaleX(.82);opacity:.55}}
+@keyframes xm-rise{
+  0%{opacity:0;transform:translate(0,6px) rotate(0deg) scale(.6)}
+  18%{opacity:.9}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--spin)) scale(1.1)}
+}
+
+/* "静静陪伴", system reduced motion and hidden tabs all stop the extra layer. */
+body[data-companion-quiet="true"] .companion-stage .companion-touch,
+body[data-companion-quiet="true"] #miniCompanion{animation:none!important;rotate:none;translate:none}
+body[data-companion-quiet="true"] .xm-halo,body[data-companion-quiet="true"] .xm-shadow{animation:none}
+body[data-companion-quiet="true"] .xm-particle{display:none}
+body[data-companion-hidden="true"] .companion-stage .companion-touch,
+body[data-companion-hidden="true"] .xm-halo,body[data-companion-hidden="true"] .xm-shadow,
+body[data-companion-hidden="true"] #miniCompanion{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){
+  body .companion-stage .companion-touch,#miniCompanion,.xm-halo,.xm-shadow{animation:none!important;rotate:none;translate:none}
+  .xm-particle{display:none}
+}
