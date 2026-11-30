@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, mkdtemp, rm } from 'node:fs/promises';
+import { readFile, mkdtemp, rm, mkdir, writeFile, lstat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createWorker } from '../worker/index.js';
@@ -100,32 +100,41 @@ test('malformed and encoded traversal requests are rejected', async () => {
   assert.equal((await request('/assets/../server.py')).status, 404);
 });
 
-test('the real build is a self-contained ESM Worker with exact assets and manifest', async () => {
+test('the cloud build ships exact public files and original accompaniment bytes as static assets', async () => {
   const output = await mkdtemp(join(tmpdir(), 'duet-cloud-test-'));
   try {
+    await mkdir(join(output, 'server'));
+    await writeFile(join(output, 'server/index.js'), 'obsolete worker');
     const result = await buildCloud(projectRoot, output);
-    assert.ok(result.assets >= 19);
-    const source = await readFile(result.worker, 'utf8');
-    assert.equal(result.bytes, Buffer.byteLength(source));
+    assert.equal(result.kind, 'static');
+    assert.ok(result.assets >= 27);
+    assert.equal(result.client, join(output, 'client'));
     assert.ok(result.bytes < 64 * 1024 * 1024);
-    const { default: built } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
-    const home = await built.fetch(new Request('https://studio.invalid/'));
-    assert.equal(await home.text(), await readFile(resolve(projectRoot, 'index.html'), 'utf8'));
-    const asset = await built.fetch(new Request('https://studio.invalid/assets/player.svg'));
-    assert.equal(asset.headers.get('content-type'), 'image/svg+xml');
-    assert.equal(await asset.text(), await readFile(resolve(projectRoot, 'assets/player.svg'), 'utf8'));
-    const backing = await built.fetch(new Request('https://studio.invalid/assets/wo-zhidao.m4a'));
-    const originalBacking = await readFile(resolve(projectRoot, 'assets/wo-zhidao.m4a'));
-    assert.equal(backing.status, 200);
-    assert.equal(backing.headers.get('content-type'), 'audio/mp4');
-    assert.equal(Number(backing.headers.get('content-length')), originalBacking.length);
-    assert.deepEqual(Buffer.from(await backing.arrayBuffer()), originalBacking);
-    const lyrics = await built.fetch(new Request('https://studio.invalid/assets/wo-zhidao.lrc'));
-    assert.equal(lyrics.status, 200);
-    assert.equal(lyrics.headers.get('content-type'), 'text/plain; charset=utf-8');
-    assert.equal(await lyrics.text(), await readFile(resolve(projectRoot, 'assets/wo-zhidao.lrc'), 'utf8'));
-    assert.equal(await readFile(join(output, '.openai/hosting.json'), 'utf8'), await readFile(resolve(projectRoot, '.openai/hosting.json'), 'utf8'));
+    for (const file of ['index.html', 'app.js', 'assets/player.svg', 'assets/wo-zhidao.m4a', 'assets/wo-zhidao.lrc', 'assets/dou-quan.m4a', 'assets/dou-quan.lrc']) {
+      assert.deepEqual(await readFile(join(result.client, file)), await readFile(resolve(projectRoot, file)), file);
+    }
+    for (const privateFile of ['server.py', '.env', 'README.md', 'worker/index.js', 'tests/cloud.test.mjs', '.openai/hosting.json']) {
+      await assert.rejects(lstat(join(result.client, privateFile)), {code: 'ENOENT'}, privateFile);
+    }
+    await assert.rejects(lstat(join(output, 'server')), {code: 'ENOENT'});
+    const status = JSON.parse(await readFile(join(result.client, 'api/status'), 'utf8'));
+    assert.equal(status.hosting, 'cloud-static');
+    assert.equal(status.audioProcessing, 'browser');
+    assert.equal(status.recordingStorage, 'browser');
+    for (const flag of ['harmonizer', 'lyrics', 'cloudLyrics', 'decode']) assert.equal(status[flag], false);
+    const health = JSON.parse(await readFile(join(result.client, 'api/health'), 'utf8'));
+    assert.equal(health.ok, true);
+    assert.equal(health.hosting, 'cloud-static');
+    const manifest = JSON.parse(await readFile(join(output, '.openai/hosting.json'), 'utf8'));
+    assert.deepEqual(manifest, JSON.parse(await readFile(resolve(projectRoot, '.openai/hosting.json'), 'utf8')));
+    assert.deepEqual(manifest.static, {directory: 'dist/client', not_found_handling: 'none'});
   } finally {
     await rm(output, { recursive: true, force: true });
+  }
+});
+
+test('the cloud build refuses to clean source directories', async () => {
+  for (const directory of [projectRoot, resolve(projectRoot, '..'), resolve(projectRoot, 'assets')]) {
+    await assert.rejects(buildCloud(projectRoot, directory), /Build output must/);
   }
 });

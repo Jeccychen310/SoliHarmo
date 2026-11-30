@@ -13,9 +13,10 @@ const micMeter=window.StudioMicMeter?.create($('micInputMeter'));
 // Catalog entries carry their own audio, original LRC and display metadata.
 const builtInSongs=Object.freeze({
   2:{title:'Back to December',artist:'Taylor Swift',cover:'assets/cover-winter.svg',audioElement:'builtInSong',lyricsElement:'builtInLyrics'},
-  6:{title:'我知道',artist:'BY2',cover:'assets/cover-wo-zhidao.svg',audioUrl:'assets/wo-zhidao.m4a',lyricsUrl:'assets/wo-zhidao.lrc',lyricsNote:'当前歌词到 2:20，后半段待补充。'}
+  6:{title:'我知道',artist:'BY2',cover:'assets/cover-wo-zhidao.svg',audioUrl:'assets/wo-zhidao.m4a',lyricsUrl:'assets/wo-zhidao.lrc',lyricsNote:'当前歌词到 2:20，后半段待补充。'},
+  7:{title:'兜圈',artist:'林宥嘉',cover:'assets/cover-dou-quan.svg',audioUrl:'assets/dou-quan.m4a',lyricsUrl:'assets/dou-quan.lrc'}
 });
-const featuredAlbum=6;
+const featuredAlbum=7;
 
 
 const noteNames=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
@@ -311,9 +312,9 @@ async function loadBuiltInSong(index){
 $('featured').onclick=()=>loadBuiltInSong(albumIndex);
 
 let micGranted=false,requestingMic=false;
-const covers=[['Coastline','仅供浏览',0],['Night Drive','仅供浏览',3],['Back to December','Taylor Swift · 已内置伴奏',1],['Amber Hours','仅供浏览',2],['Blue Hour','仅供浏览',3],['Still Water','仅供浏览',0],['我知道','BY2 · 已内置伴奏与歌词',4]];
+const covers=[['Coastline','仅供浏览',0],['Night Drive','仅供浏览',3],['Back to December','Taylor Swift · 已内置伴奏',1],['Amber Hours','仅供浏览',2],['Blue Hour','仅供浏览',3],['Still Water','仅供浏览',0],['我知道','BY2 · 已内置伴奏与歌词',4],['兜圈','林宥嘉 · 已内置伴奏与歌词',5]];
 const shelf=$('shelf'),rack=$('albumRack');let albumIndex=1,albumDrag=null,ignoreSpineUntil=0,wheelUntil=0;const songButton=$('featured');
-const coversNodes=covers.map(([name,meta,art],i)=>{const b=document.createElement('button');b.className='album';b.tabIndex=-1;b.type='button';b.setAttribute('aria-label',`${name}，${meta}`);const img=document.createElement('img');img.alt='';img.draggable=false;img.src=['assets/cover-coast.svg','assets/cover-winter.svg','assets/cover-amber.svg','assets/cover-night.svg','assets/cover-wo-zhidao.svg'][art];const t=document.createElement('span');t.textContent=name;b.append(img,t);b.onclick=()=>{if(performance.now()<ignoreSpineUntil)return;if(i===albumIndex&&builtInSongs[i])songButton.click();else if(i!==albumIndex)chooseAlbum(i)};rack.append(b);return b});
+const coversNodes=covers.map(([name,meta,art],i)=>{const b=document.createElement('button');b.className='album';b.tabIndex=-1;b.type='button';b.setAttribute('aria-label',`${name}，${meta}`);const img=document.createElement('img');img.alt='';img.draggable=false;img.src=['assets/cover-coast.svg','assets/cover-winter.svg','assets/cover-amber.svg','assets/cover-night.svg','assets/cover-wo-zhidao.svg','assets/cover-dou-quan.svg'][art];const t=document.createElement('span');t.textContent=name;b.append(img,t);b.onclick=()=>{if(performance.now()<ignoreSpineUntil)return;if(i===albumIndex&&builtInSongs[i])songButton.click();else if(i!==albumIndex)chooseAlbum(i)};rack.append(b);return b});
 function paintShelf(at=albumIndex){coversNodes.forEach((el,i)=>{const d=i-at,m=Math.abs(d),sign=Math.sign(d);el.style.setProperty('--x',`calc(var(--spacing) * ${d+(m>0?sign*Math.min(m,1)*.83:0)})`);el.style.setProperty('--y',`${-d*13}px`);el.style.setProperty('--rot',`${-sign*Math.min(64,m*60)}deg`);el.style.setProperty('--sizeFactor',`${1-Math.min(.31,m*.102)}`);el.style.setProperty('--lum',`${1-Math.min(.48,m*.17)}`);el.style.zIndex=20-Math.round(m*4);el.setAttribute('aria-current',String(i===albumIndex))})}
 function chooseAlbum(i){albumIndex=clamp(Math.round(i),0,covers.length-1);paintShelf();set('albumName',covers[albumIndex][0]);set('albumMeta',covers[albumIndex][1]);set('albumCount',`${String(albumIndex+1).padStart(2,'0')} / 0${covers.length}`);songButton.textContent=builtInSongs[albumIndex]?'就唱这首 →':'暂无伴奏';$('jumpFeatured').hidden=!!builtInSongs[albumIndex];$('shelfPrev').disabled=albumIndex===0;$('shelfNext').disabled=albumIndex===covers.length-1;render()}
 $('jumpFeatured').onclick=()=>{chooseAlbum(featuredAlbum);songButton.focus()};

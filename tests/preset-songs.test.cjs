@@ -11,6 +11,8 @@ const root = path.join(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const by2Lyrics = fs.readFileSync(path.join(root, 'assets/wo-zhidao.lrc'), 'utf8');
+const douQuanLyrics = fs.readFileSync(path.join(root, 'assets/dou-quan.lrc'), 'utf8');
+const externalLyrics = {'assets/wo-zhidao.lrc': by2Lyrics, 'assets/dou-quan.lrc': douQuanLyrics};
 function section(start, end) {
   const from = source.indexOf(start), to = source.indexOf(end, from + start.length);
   if (from < 0 || to < 0) throw new Error(`Missing application section: ${start}`);
@@ -72,11 +74,11 @@ function fixture({failure, confirm = true} = {}) {
     }),
     fetch: async url => {
       calls.fetch.push(url);
-      if (url === 'assets/wo-zhidao.lrc') return {
+      if (Object.hasOwn(externalLyrics, url)) return {
         ok: failure !== 'lyrics-http',
-        text: async () => failure === 'lyrics-untimed' ? 'Words without timestamps' : by2Lyrics,
+        text: async () => failure === 'lyrics-untimed' ? 'Words without timestamps' : externalLyrics[url],
       };
-      assert.ok(url === 'assets/wo-zhidao.m4a' || url === embeddedAudio.trim(), 'Only the selected audio should be fetched.');
+      assert.ok(['assets/wo-zhidao.m4a', 'assets/dou-quan.m4a', embeddedAudio.trim()].includes(url), 'Only the selected audio should be fetched.');
       return {ok: failure !== 'audio-http', arrayBuffer: async () => Uint8Array.from([1, 3, 5, 7]).buffer};
     },
   };
@@ -176,4 +178,59 @@ test('BY2 selection maps a later recording to complete original sentences and re
     {at: 55.05, a: 3.05, b: 5.45, text: '虽然分开的理由', words: ['虽然分开的理由']},
     {at: 57.45, a: 5.45, b: 8, text: '我们都已接受', words: ['我们都已接受']},
   ]);
+});
+
+test('Dou Quan preset loads its audio, artist, artwork and complete supplied LRC', async () => {
+  const {context, calls, elements, decoded} = fixture();
+  await context.loadBuiltInSong(7);
+  assert.deepEqual(calls.fetch, ['assets/dou-quan.m4a', 'assets/dou-quan.lrc']);
+  assert.equal(context.bed, decoded);
+  assert.equal(context.songName, '兜圈');
+  assert.equal(elements.get('recordArtist').textContent, '林宥嘉 · 内置伴奏');
+  assert.equal(elements.get('recordCover').src, 'assets/cover-dou-quan.svg');
+  assert.equal(context.lyricName, '内置歌词 · 兜圈');
+  assert.deepEqual(plain(context.lyricRef), lyrics.parse(douQuanLyrics));
+  assert.deepEqual(calls.navigation, [1]);
+});
+
+test('Dou Quan later chorus keeps original LRC sentences within recording-relative bounds', async () => {
+  const {context} = fixture();
+  await context.loadBuiltInSong(7);
+  context.ref = {duration: 9};
+  context.takeStart = 182.3;
+  context.rebuildHarmonyLyrics(false, false);
+  const rows = plain(context.phrases.map(({at, a, b, text, words}) => ({
+    at, a: Math.round(a * 1000) / 1000, b: Math.round(b * 1000) / 1000, text,
+    words: words.map(word => word.t),
+  })));
+  assert.deepEqual(rows, [
+    {at: 182.3, a: 0, b: 2.85, text: '路过了学校花店', words: ['路过了学校花店']},
+    {at: 185.15, a: 2.85, b: 5.4, text: '荒野到海边', words: ['荒野到海边']},
+    {at: 187.7, a: 5.4, b: 8.15, text: '有一种浪漫的爱', words: ['有一种浪漫的爱']},
+    {at: 190.45, a: 8.15, b: 9, text: '是浪费时间', words: ['是浪费时间']},
+  ]);
+});
+
+test('switching BY2 and Dou Quan clears old lyric selections, pasted text and song-specific notices', async () => {
+  const {context, elements} = fixture();
+  await context.loadBuiltInSong(6);
+  context.ref = {duration: 8};
+  context.takeStart = 52;
+  context.rebuildHarmonyLyrics(false, false);
+  context.phrases[0].words[0].on = true;
+  elements.get('lyricsText').value = 'Old pasted lyric';
+  elements.get('lyricsTextEdit').value = 'Old pasted edit';
+  assert.match(elements.get('recInfo').textContent, /后半段待补充/);
+  await context.loadBuiltInSong(7);
+  assert.deepEqual(plain(context.lyricRef), lyrics.parse(douQuanLyrics));
+  assert.deepEqual(plain(context.phrases), []);
+  assert.equal(context.ref, null);
+  assert.equal(elements.get('lyricsText').value, '');
+  assert.equal(elements.get('lyricsTextEdit').value, '');
+  assert.equal(elements.get('recInfo').textContent, '');
+  await context.loadBuiltInSong(6);
+  assert.deepEqual(plain(context.lyricRef), lyrics.parse(by2Lyrics));
+  assert.equal(context.lyricName, '内置歌词 · 我知道');
+  assert.equal(elements.get('recordArtist').textContent, 'BY2 · 内置伴奏');
+  assert.match(elements.get('recInfo').textContent, /后半段待补充/);
 });
