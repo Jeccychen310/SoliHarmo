@@ -38,6 +38,14 @@ function json(value, method) {
   return reply(JSON.stringify(value), 200, method, { 'Content-Type': 'application/json; charset=utf-8' });
 }
 
+function assetBody(asset) {
+  if (asset.encoding !== 'base64') return asset.body;
+  const binary = atob(asset.body);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
 export function createWorker(assets = Object.create(null)) {
   return {
     async fetch(request) {
@@ -69,7 +77,7 @@ export function createWorker(assets = Object.create(null)) {
         return new Response(null, { status: 304, headers: h });
       }
       h.set('Content-Length', String(asset.byteLength));
-      return new Response(method === 'HEAD' ? null : asset.body, { status: 200, headers: h });
+      return new Response(method === 'HEAD' ? null : assetBody(asset), { status: 200, headers: h });
     },
   };
 }

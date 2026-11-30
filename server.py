@@ -1,5 +1,5 @@
 """Local-only Demo server; optional Gradio adapter."""
-import base64, io, json, os, tempfile, threading, uuid, wave, shutil, subprocess
+import base64, io, json, os, re, tempfile, threading, uuid, wave, shutil, subprocess
 from urllib.request import Request, urlopen
 from urllib.parse import urlsplit, parse_qs, unquote
 import importlib.util
@@ -28,7 +28,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.end_headers()
         try:
-            self.wfile.write(payload)
+            if self.command != 'HEAD':
+                self.wfile.write(payload)
         except (BrokenPipeError, ConnectionResetError):
             pass
 
@@ -38,15 +39,20 @@ class Handler(BaseHTTPRequestHandler):
             self.send((ROOT/'index.html').read_bytes(), 'text/html; charset=utf-8')
         elif route == '/api/status':
             self.send(json.dumps({'app': 'duet-studio-pixel', 'harmonizer': bool(URL and MODEL), 'lyrics': bool(LYRICS_MODEL), 'cloudLyrics': bool(OPENAI_KEY), 'decode': bool(shutil.which('ffmpeg'))}).encode(), 'application/json')
-        elif route in ('/theme.css', '/workflow.css', '/diary.js', '/app.js', '/home.js', '/asr-worker.js', '/mic-meter.js', '/harmony-lyrics.js') or route.startswith('/assets/'):
+        elif route in ('/theme.css', '/workflow.css', '/diary.js', '/app.js', '/home.js', '/asr-worker.js', '/mic-meter.js', '/harmony-lyrics.js') or re.fullmatch(r'/assets/[a-z0-9-]+\.(?:svg|lrc|m4a|mp3|wav|ogg|flac)', route):
             file = (ROOT / route.lstrip('/')).resolve()
-            types = {'.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml'}
+            types = {'.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml',
+                     '.lrc': 'text/plain; charset=utf-8', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg',
+                     '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.flac': 'audio/flac'}
             if file.is_relative_to(ROOT.resolve()) and file.is_file() and file.suffix in types:
                 self.send(file.read_bytes(), types[file.suffix])
             else:
                 self.send(b'Not found', status=404)
         else:
             self.send(b'Not found', status=404)
+
+    def do_HEAD(self):
+        self.do_GET()
 
     def decode_backing(self):
         ffmpeg=shutil.which('ffmpeg')

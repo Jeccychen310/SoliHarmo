@@ -10,6 +10,13 @@ const arrNode=[...document.querySelectorAll('[data-go]')];
 const sampleAt=2.4;
 function audio(){return ac ||= new AudioContext()}
 const micMeter=window.StudioMicMeter?.create($('micInputMeter'));
+// Catalog entries carry their own audio, original LRC and display metadata.
+const builtInSongs=Object.freeze({
+  2:{title:'Back to December',artist:'Taylor Swift',cover:'assets/cover-winter.svg',audioElement:'builtInSong',lyricsElement:'builtInLyrics'},
+  6:{title:'我知道',artist:'BY2',cover:'assets/cover-wo-zhidao.svg',audioUrl:'assets/wo-zhidao.m4a',lyricsUrl:'assets/wo-zhidao.lrc',lyricsNote:'当前歌词到 2:20，后半段待补充。'}
+});
+const featuredAlbum=6;
+
 
 const noteNames=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 const styles={piano:'暖调琴键',lofi:'Lo-fi 鼓点',pixel:'8-bit 电玩'};
@@ -123,7 +130,7 @@ function render(){
  const locked=busy||!!recording||generating;
  for(const b of arrNode){const n=+b.dataset.go;b.disabled=locked||n===1&&!bed||n===2&&!ref||n>=3&&!arranged.length;if(n===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')}
  for(const id of ['sample','backFile','homeImport','homeFeatured','welcomeDemo','freeSing','openLibrary','openRecordings','learnHarmony'])if($(id))$(id).disabled=locked;
- document.querySelectorAll('[data-album]').forEach(b=>b.disabled=locked);$('featured').disabled=locked||albumIndex!==2;
+ document.querySelectorAll('[data-album]').forEach(b=>b.disabled=locked);$('featured').disabled=locked||!builtInSongs[albumIndex];
  $('record').disabled=!bed||busy||generating||recording?.stopping;$('recordText').textContent=recording?'停止录音':requestingMic?'等待麦克风授权…':'开始录音';
  $('holdMark').disabled=!recording||!!recording.stopping;$('useTake').hidden=!ref;$('useTake').disabled=locked;$('exampleTake').hidden=!!recording||!!ref;$('exampleTake').disabled=locked;$('seek').disabled=!bed||locked;
  for(const id of ['play','jumpBack','jumpAhead'])$(id).disabled=!bed||locked;
@@ -149,7 +156,17 @@ $('seek').oninput=e=>{if(!scrubbing){resumeAfterSeek=!!player;scrubbing=true;hal
 $('seek').onchange=()=>{scrubbing=false;if(resumeAfterSeek&&position<bed.duration-.02)playAt(activeMode(),position);resumeAfterSeek=false;clock(position)};
 $('fromZero').onclick=()=>playAt(activeMode(),0);$('fromTake').onclick=()=>seekTo(takeStart);
 for(const e of document.querySelectorAll('[data-mode]'))e.onclick=()=>{previewMode=e.dataset.mode;for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b===e));playAt(previewMode,current())};
-function newBed(b,name){resetMixExport();halt(false);quietPhrase();session++;rawVoice=null;lyricRef=[];lyricName='';for(const id of ['lyricsStatus','lyricsStatusEdit','lyricsText','lyricsTextEdit']){const e=$(id);if(e.tagName==='TEXTAREA')e.value='';else set(id,'')}ranges=[];held=null;selectAllClip=false;hearingWindows=[];activeStems=[];faders.clear();example=false;bed=b;songName=name;position=0;set('markStatus','想加和声时按住标记。也可以录完再选。');$('holdMark').setAttribute('aria-pressed','false');ref=harm=null;arranged=[];phrases=[];set('genInfo','');pitchCache=null;scrubbing=false;$('seek').max=b.duration;wave=heightBars($('songWave'),b,84);set('songLabel',name);set('recordSongTitle',name);$('recordCover').src=name==='Back to December'?'assets/cover-winter.svg':name==='随便唱唱'?'assets/microphone.svg':'assets/music-file.svg';set('recordArtist',name==='Back to December'?'Taylor Swift · 内置伴奏':'当前歌曲 · 已载入伴奏');buildFlowEnvelope();if(name==='Back to December')loadLyrics($('builtInLyrics').textContent,'内置歌词 · Back to December');else buildRecordLyrics();set('backInfo',`${time(b.duration)} · 拖动后可先试听`);set('recInfo','');clock(0);render()}
+function newBed(b,name,preset=null,lyrics=''){
+ resetMixExport();halt(false);quietPhrase();session++;rawVoice=null;lyricRef=[];lyricName='';
+ for(const id of ['lyricsStatus','lyricsStatusEdit','lyricsText','lyricsTextEdit']){const e=$(id);if(e.tagName==='TEXTAREA')e.value='';else set(id,'')}
+ ranges=[];held=null;selectAllClip=false;hearingWindows=[];activeStems=[];faders.clear();example=false;bed=b;songName=name;position=0;
+ set('markStatus','想加和声时按住标记。也可以录完再选。');$('holdMark').setAttribute('aria-pressed','false');ref=harm=null;arranged=[];phrases=[];set('genInfo','');pitchCache=null;scrubbing=false;
+ $('seek').max=b.duration;wave=heightBars($('songWave'),b,84);set('songLabel',name);set('recordSongTitle',name);
+ $('recordCover').src=preset?.cover||(name==='随便唱唱'?'assets/microphone.svg':'assets/music-file.svg');
+ set('recordArtist',preset?`${preset.artist} · 内置伴奏`:'当前歌曲 · 已载入伴奏');
+ buildFlowEnvelope();if(preset&&lyrics)loadLyrics(lyrics,`内置歌词 · ${preset.title}`);else buildRecordLyrics();
+ set('backInfo',`${time(b.duration)} · 拖动后可先试听`);set('recInfo',preset?.lyricsNote||'');clock(0);render();
+}
 async function loadBackingFile(f){const input=$('backFile');if(!f||busy||recording||generating)return;if(ref&&!confirm('更换伴奏会清空当前录音和选择。继续吗？')){input.value='';return}busy=true;halt();set('backInfo','正在准备伴奏…');render();try{if(f.size>55_000_000)throw Error('伴奏最大 55 MB。');let a;try{a=await audio().decodeAudioData(await f.arrayBuffer())}catch{if(!canDecode)throw Error('浏览器无法解码这个文件。请换 MP3 / WAV，或用带 FFmpeg 的本机服务。');const r=await fetch('/api/decode-backing',{method:'POST',body:f,headers:{'Content-Type':'application/octet-stream'},signal:AbortSignal.timeout(75000)});if(!r.ok)throw Error(await r.text());a=await audio().decodeAudioData(await r.arrayBuffer())}if(a.duration<.7||a.duration>900)throw Error('支持 0.7 秒至 15 分钟的伴奏。');newBed(a,f.name);navigate(1)}catch(err){set('backInfo',err.message,true)}finally{busy=false;input.value='';render()}}
 $('backFile').onchange=e=>loadBackingFile(e.target.files[0]);
 document.querySelector('label[for=backFile]').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('backFile').click()}};
@@ -273,17 +290,35 @@ $('mixListen').onclick=()=>turnMix(false);$('mixLive').onclick=()=>turnMix(true)
 let lastPortrait='';
 function portrait(t=current()){const rel=t-takeStart,playing=!!player,enters=playing&&['mix','live','harmony'].includes(player.mode)&&activeStems.some(x=>volume(x.id)>.001)&&hearingWindows.some(([a,b])=>rel>=a&&rel<b);const marking=step===1&&held!==null;const state=marking?'mark':enters?'sing':recording?'listen':playing?'play':'idle';const n=marking?['记下这一句','“这里，我会陪你一起唱。”']:enters?['和声加入','“这一拍，我来和你一起唱。”']:recording?[step===1?'认真听你唱':'扶耳机聆听','“你唱，我听着。”']:playing?['跟着节拍','“我在听。”']:generating?['正在配和声','“马上就好。”']:step<=0?['等你选歌','“第一句你先唱。”']:step===4?['准备好了','“音量调好了，就再唱一次吧。”']:step===1?['陪你开唱','“先听听伴奏，准备好就开唱。”']:['在这里','“需要我的地方，点亮就好。”'];const key=state+n[0];if(key===lastPortrait)return;lastPortrait=key;$('companion').dataset.state=state;set('portraitState',n[0]);set('companionCopy',n[1]);}
 let hearingWindows=[];
-$('featured').onclick=async()=>{if(busy||albumIndex!==2)return;if(ref&&!confirm('换歌会替换当前录音，继续吗？'))return;busy=true;render();set('backInfo','正在准备推荐伴奏…');try{await audio().resume();const r=await fetch($('builtInSong').textContent.trim());const b=await audio().decodeAudioData(await r.arrayBuffer());newBed(b,'Back to December');example=false;navigate(1)}catch(e){set('backInfo','伴奏加载失败。可以重试或导入自己的音频。',true)}finally{busy=false;render()}};
+async function loadBuiltInSong(index){
+ const preset=builtInSongs[index];
+ if(!preset||busy||recording||generating)return;
+ if(ref&&!confirm('换歌会替换当前录音，继续吗？'))return;
+ busy=true;render();set('backInfo',`正在准备《${preset.title}》…`);
+ try{
+  await audio().resume();
+  const [audioResponse,lyrics]=await Promise.all([
+   fetch(preset.audioUrl||$(preset.audioElement).textContent.trim()),
+   preset.lyricsUrl?fetch(preset.lyricsUrl).then(async r=>{if(!r.ok)throw Error('歌词加载失败');return r.text()}):Promise.resolve($(preset.lyricsElement).textContent)
+  ]);
+  if(!audioResponse.ok)throw Error('伴奏加载失败');
+  if(!parseLyrics(lyrics).some(row=>row.text&&Number.isFinite(row.at)))throw Error('没有读到内置歌词');
+  const b=await audio().decodeAudioData(await audioResponse.arrayBuffer());
+  newBed(b,preset.title,preset,lyrics);example=false;navigate(1);
+ }catch(e){set('backInfo','歌曲加载失败。请重试，或导入自己的伴奏。',true)}
+ finally{busy=false;render()}
+}
+$('featured').onclick=()=>loadBuiltInSong(albumIndex);
 
 let micGranted=false,requestingMic=false;
-const covers=[['Coastline','仅供浏览',0],['Night Drive','仅供浏览',3],['Back to December','Taylor Swift · 已内置伴奏',1],['Amber Hours','仅供浏览',2],['Blue Hour','仅供浏览',3],['Still Water','仅供浏览',0]];
+const covers=[['Coastline','仅供浏览',0],['Night Drive','仅供浏览',3],['Back to December','Taylor Swift · 已内置伴奏',1],['Amber Hours','仅供浏览',2],['Blue Hour','仅供浏览',3],['Still Water','仅供浏览',0],['我知道','BY2 · 已内置伴奏与歌词',4]];
 const shelf=$('shelf'),rack=$('albumRack');let albumIndex=1,albumDrag=null,ignoreSpineUntil=0,wheelUntil=0;const songButton=$('featured');
-const coversNodes=covers.map(([name,meta,art],i)=>{const b=document.createElement('button');b.className='album';b.tabIndex=-1;b.type='button';b.setAttribute('aria-label',`${name}，${meta}`);const img=document.createElement('img');img.alt='';img.draggable=false;img.src=['assets/cover-coast.svg','assets/cover-winter.svg','assets/cover-amber.svg','assets/cover-night.svg'][art];const t=document.createElement('span');t.textContent=name;b.append(img,t);b.onclick=()=>{if(performance.now()<ignoreSpineUntil)return;if(i===albumIndex&&i===2)songButton.click();else if(i!==albumIndex)chooseAlbum(i)};rack.append(b);return b});
+const coversNodes=covers.map(([name,meta,art],i)=>{const b=document.createElement('button');b.className='album';b.tabIndex=-1;b.type='button';b.setAttribute('aria-label',`${name}，${meta}`);const img=document.createElement('img');img.alt='';img.draggable=false;img.src=['assets/cover-coast.svg','assets/cover-winter.svg','assets/cover-amber.svg','assets/cover-night.svg','assets/cover-wo-zhidao.svg'][art];const t=document.createElement('span');t.textContent=name;b.append(img,t);b.onclick=()=>{if(performance.now()<ignoreSpineUntil)return;if(i===albumIndex&&builtInSongs[i])songButton.click();else if(i!==albumIndex)chooseAlbum(i)};rack.append(b);return b});
 function paintShelf(at=albumIndex){coversNodes.forEach((el,i)=>{const d=i-at,m=Math.abs(d),sign=Math.sign(d);el.style.setProperty('--x',`calc(var(--spacing) * ${d+(m>0?sign*Math.min(m,1)*.83:0)})`);el.style.setProperty('--y',`${-d*13}px`);el.style.setProperty('--rot',`${-sign*Math.min(64,m*60)}deg`);el.style.setProperty('--sizeFactor',`${1-Math.min(.31,m*.102)}`);el.style.setProperty('--lum',`${1-Math.min(.48,m*.17)}`);el.style.zIndex=20-Math.round(m*4);el.setAttribute('aria-current',String(i===albumIndex))})}
-function chooseAlbum(i){albumIndex=clamp(Math.round(i),0,covers.length-1);paintShelf();set('albumName',covers[albumIndex][0]);set('albumMeta',covers[albumIndex][1]);set('albumCount',`${String(albumIndex+1).padStart(2,'0')} / 0${covers.length}`);songButton.textContent=albumIndex===2?'就唱这首 →':'暂无伴奏';$('jumpFeatured').hidden=albumIndex===2;$('shelfPrev').disabled=albumIndex===0;$('shelfNext').disabled=albumIndex===covers.length-1;render()}
-$('jumpFeatured').onclick=()=>{chooseAlbum(2);songButton.focus()};
+function chooseAlbum(i){albumIndex=clamp(Math.round(i),0,covers.length-1);paintShelf();set('albumName',covers[albumIndex][0]);set('albumMeta',covers[albumIndex][1]);set('albumCount',`${String(albumIndex+1).padStart(2,'0')} / 0${covers.length}`);songButton.textContent=builtInSongs[albumIndex]?'就唱这首 →':'暂无伴奏';$('jumpFeatured').hidden=!!builtInSongs[albumIndex];$('shelfPrev').disabled=albumIndex===0;$('shelfNext').disabled=albumIndex===covers.length-1;render()}
+$('jumpFeatured').onclick=()=>{chooseAlbum(featuredAlbum);songButton.focus()};
 $('shelfPrev').onclick=()=>chooseAlbum(albumIndex-1);$('shelfNext').onclick=()=>chooseAlbum(albumIndex+1);
-shelf.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();chooseAlbum(albumIndex+(e.key==='ArrowRight'?1:-1))}else if(e.key==='Enter'&&albumIndex===2){e.preventDefault();songButton.click()}};
+shelf.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();chooseAlbum(albumIndex+(e.key==='ArrowRight'?1:-1))}else if(e.key==='Enter'&&builtInSongs[albumIndex]){e.preventDefault();songButton.click()}};
 shelf.addEventListener('wheel',e=>{e.preventDefault();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(d)<3||performance.now()<wheelUntil)return;wheelUntil=performance.now()+220;chooseAlbum(albumIndex+Math.sign(d))},{passive:false});
 shelf.onpointerdown=e=>{if(e.button!==0)return;albumDrag={x:e.clientX,id:e.pointerId,at:albumIndex,moved:false,dx:0}};
 shelf.onpointermove=e=>{if(!albumDrag||e.pointerId!==albumDrag.id)return;const dx=e.clientX-albumDrag.x;albumDrag.dx=dx;if(Math.abs(dx)>8&&!albumDrag.moved){albumDrag.moved=true;shelf.setPointerCapture(e.pointerId);shelf.classList.add('dragging')}if(albumDrag.moved)paintShelf(clamp(albumDrag.at-dx/(shelf.clientWidth<550?104:150),-.25,covers.length-.75))};
@@ -330,4 +365,4 @@ function buildFlowEnvelope(){flowEnvelope=[];if(!bed)return;const data=bed.getCh
 function drawFlowWave(t){if(step!==1)return;const c=$('flowWave'),w=c.clientWidth,h=58;if(!w)return;const d=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(w*d)||c.height!==h*d){c.width=Math.round(w*d);c.height=h*d}const ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);const phase=reduceMotion()?0:t*1.8;const grad=ctx.createLinearGradient(0,0,w,0);grad.addColorStop(0,'#657c99');grad.addColorStop(.4,'#9dafc5');grad.addColorStop(.75,'#bdcbd9');grad.addColorStop(1,'#75889f');ctx.strokeStyle=grad;ctx.lineWidth=1.15;for(let k=0;k<3;k++){ctx.globalAlpha=k===0?.95:.26;ctx.beginPath();for(let x=0;x<=w;x+=2){const v=x/w,e=flowEnvelope[Math.min(159,Math.floor(v*160))]||.02;const amp=3+Math.min(15,e*80);const y=h/2+Math.sin(v*25+phase+k*.6)*Math.sin(v*Math.PI)*amp+Math.sin(v*63-phase*.7+k)*2; x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}if(player&&!reduceMotion()){const head=((t*.17)%1)*w,tail=Math.max(0,head-75);const shine=ctx.createLinearGradient(tail,0,Math.max(tail+1,head),0);shine.addColorStop(0,'#d9e7ff00');shine.addColorStop(1,'#afc4df');ctx.strokeStyle=shine;ctx.globalAlpha=.95;ctx.lineWidth=1.65;ctx.shadowColor='#a6bad1';ctx.shadowBlur=7;ctx.beginPath();for(let x=tail;x<=head;x+=1){const v=x/w,e=flowEnvelope[Math.min(159,Math.floor(v*160))]||.02,amp=3+Math.min(15,e*80),y=h/2+Math.sin(v*25+phase)*Math.sin(v*Math.PI)*amp+Math.sin(v*63-phase*.7)*2;x===tail?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();ctx.shadowBlur=0}ctx.globalAlpha=1}
 window.addEventListener('resize',()=>{if(step===1){recordLyricIndex=-1;drawFlowWave(current());updateRecordLyrics(current())}});
 
-chooseAlbum(2);navigate(0);
+chooseAlbum(featuredAlbum);navigate(0);

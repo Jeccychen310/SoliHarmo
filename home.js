@@ -5,12 +5,12 @@ window.HarmonyDiary?.mount(diaryMount);
 const homeDate = document.getElementById('homeDate');
 homeDate.textContent = new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long'}).format(new Date());
 document.getElementById('homeImport').addEventListener('click',()=>document.getElementById('backFile').click());
-document.getElementById('homeFeatured').addEventListener('click',()=>{chooseAlbum(2);document.getElementById('featured').click();});
+document.getElementById('homeFeatured').addEventListener('click',()=>{chooseAlbum(featuredAlbum);document.getElementById('featured').click();});
 document.querySelectorAll('[data-album]').forEach(button=>button.addEventListener('click',()=>{navigate(-1);chooseAlbum(Number(button.dataset.album));}));
 function openSongLibrary(){
   if(busy||recording||generating)return;
   navigate(-1);
-  chooseAlbum(2);
+  chooseAlbum(featuredAlbum);
 }
 document.getElementById('welcomeDemo').addEventListener('click',openSongLibrary);
 document.getElementById('openLibrary').addEventListener('click',openSongLibrary);

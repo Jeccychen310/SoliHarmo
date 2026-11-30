@@ -5,23 +5,30 @@ import { fileURLToPath } from 'node:url';
 
 export const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_FILES = ['index.html', 'theme.css', 'workflow.css', 'app.js', 'home.js', 'diary.js', 'asr-worker.js', 'mic-meter.js', 'harmony-lyrics.js'];
-const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml' };
+const TYPES = {
+  html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8',
+  svg: 'image/svg+xml', lrc: 'text/plain; charset=utf-8', m4a: 'audio/mp4', mp3: 'audio/mpeg',
+  wav: 'audio/wav', ogg: 'audio/ogg', flac: 'audio/flac',
+};
+const BINARY_TYPES = new Set(['m4a', 'mp3', 'wav', 'ogg', 'flac']);
 
 export async function buildCloud(root = projectRoot, out = resolve(root, 'dist')) {
   const manifestText = await readFile(resolve(root, '.openai/hosting.json'), 'utf8');
   const manifest = JSON.parse(manifestText);
   if (typeof manifest.project_id !== 'string' || !manifest.project_id) throw new Error('A registered Sites project_id is required before building.');
   if (manifest.static) throw new Error('This build uses a Worker; remove the static hosting entry before building.');
-  const svgFiles = (await readdir(resolve(root, 'assets'), { withFileTypes: true }))
-    .filter(entry => entry.isFile() && /^[a-z0-9-]+\.svg$/.test(entry.name))
+  const publicAssets = (await readdir(resolve(root, 'assets'), { withFileTypes: true }))
+    .filter(entry => entry.isFile() && /^[a-z0-9-]+\.(?:svg|lrc|m4a|mp3|wav|ogg|flac)$/.test(entry.name))
     .map(entry => `assets/${entry.name}`).sort();
   const assets = Object.create(null);
-  for (const file of [...PUBLIC_FILES, ...svgFiles]) {
-    const body = await readFile(resolve(root, file), 'utf8');
-    const bytes = Buffer.from(body);
+  for (const file of [...PUBLIC_FILES, ...publicAssets]) {
+    const bytes = await readFile(resolve(root, file));
+    const extension = file.split('.').at(-1);
+    const encoding = BINARY_TYPES.has(extension) ? 'base64' : 'utf8';
     assets[`/${file}`] = {
-      body,
-      contentType: TYPES[file.split('.').at(-1)],
+      body: bytes.toString(encoding),
+      encoding,
+      contentType: TYPES[extension],
       byteLength: bytes.byteLength,
       etag: `"${createHash('sha256').update(bytes).digest('hex')}"`,
     };
