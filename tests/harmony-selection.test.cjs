@@ -41,9 +41,11 @@ function fixture() {
     lyricRef: lyrics.parse('[01:40]First complete sentence\n[01:42]\n[01:44]第二句，原词。\n[01:46]\n[01:48]Last complete sentence\n[01:50]'),
     phrases: [], ranges: [], selectAllClip: false, hearingWindows: [],
     arranged: [{id: 'upper-third', data: stem}], activeStems: [],
-    session: 1, busy: false, generating: false, usedModel: false,
+    session: 1, busy: false, generating: false, usedModel: false, engineJob: null, processedVoice: null,
     renderCount: 0, phraseRenderCount: 0, exportInvalidations: 0,
-    Float32Array, window: {StudioHarmonyLyrics: lyrics},
+    Float32Array, AbortController, window: {StudioHarmonyLyrics: lyrics,
+      StudioAudioEngine: {run: async input => ({voice: input.slice()})}},
+    halt() {}, engineOptions: () => ({}), engineProgress() {},
     $: id => { if (!elements.has(id)) elements.set(id, {value: 'local'}); return elements.get(id); },
     buffer: data => audioBuffer(Float32Array.from(data), rate),
     setTimeout: callback => { callback(); return 0; },
@@ -51,7 +53,7 @@ function fixture() {
     resetMixExport: () => context.exportInvalidations++,
     render: () => context.renderCount++,
     renderPhrases: () => context.phraseRenderCount++,
-    localTracks: async input => { calls.push({mode: 'local', input}); return {tracks: [{id: 'local', data: Float32Array.from(input, value => value * .7)}], expected: 1}; },
+    localTracks: async input => { calls.push({mode: 'local', input}); return {voice: input.slice(), tracks: [{id: 'local', data: Float32Array.from(input, value => value * .7)}], expected: 1}; },
     modelShift: async input => { calls.push({mode: 'model', input}); return {tracks: [{id: 'model', data: Float32Array.from(input, value => value * .5)}], expected: 1}; }
   };
   vm.createContext(context);
@@ -86,8 +88,8 @@ test('one selected sentence masks only its recording-relative interval using the
   assert.equal(output.length, context.ref.length);
   assertSilentOutside(output, 4000, 6000);
   assert.equal(output[5000], stem[5000]);
-  assert.ok(output[4100] > 0 && output[4100] < stem[4100]);
-  assert.ok(output[5900] > 0 && output[5900] < stem[5900]);
+  assert.ok(output[4010] > 0 && output[4010] < stem[4010]);
+  assert.ok(output[5990] > 0 && output[5990] < stem[5990]);
   assert.notEqual(output, stem);
 });
 
@@ -165,16 +167,50 @@ test('actual generate sends recorded voice, not accompaniment, to both harmony e
     assert.equal(await context.generate(), true);
     assert.equal(calls.length, 1);
     assert.equal(calls[0].mode, mode);
-    assert.equal(calls[0].input, context.ref.getChannelData(0));
+    assert.deepEqual(calls[0].input, context.ref.getChannelData(0));
     assert.notEqual(calls[0].input, context.bed.getChannelData(0));
     assert.equal(calls[0].input.length, context.ref.length);
     assert.deepEqual(plain(context.hearingWindows), [[4, 6]]);
     assertSilentOutside(masked(context), 4000, 6000);
     assert.deepEqual(voice, before);
+    assert.deepEqual(context.processedVoice.getChannelData(0), before);
     assert.equal(context.generating, false);
     assert.equal(context.usedModel, mode === 'model');
     elements.get('noWords').onclick();
     assert.equal(await context.generate(), undefined);
     assert.equal(calls.length, 1);
   }
+});
+
+test('cancelled and failed generation keep the original and selected lyrics and unlock controls', async () => {
+  for (const cancel of [true, false]) {
+    const {context, original, voice, messages} = fixture();
+    context.rebuildHarmonyLyrics(false, false);
+    context.phrases[1].words[0].on = true;
+    const previous = context.arranged;
+    context.localTracks = async () => {
+      if (cancel) { context.engineJob.abort(); context.engineJob.signal.throwIfAborted(); }
+      throw new Error('WASM unavailable');
+    };
+    assert.equal(await context.generate(), false);
+    assert.equal(context.generating, false);
+    assert.equal(context.engineJob, null);
+    assert.equal(context.processedVoice, null);
+    assert.equal(context.arranged, previous);
+    assert.equal(context.phrases[1].words[0].on, true);
+    assert.deepEqual(context.ref.getChannelData(0), voice);
+    assert.deepEqual(context.rawVoice.getChannelData(0), original);
+    assert.equal(messages.get('genInfo').error, !cancel);
+  }
+});
+
+test('late generation result cannot overwrite a replaced recording session', async () => {
+  const {context} = fixture();
+  context.selectAllClip = true;
+  const previous = context.arranged;
+  context.localTracks = async input => { context.session++; return {voice: input.slice(), tracks: [], expected: 0}; };
+  assert.equal(await context.generate(), false);
+  assert.equal(context.arranged, previous);
+  assert.equal(context.processedVoice, null);
+  assert.equal(context.generating, false);
 });

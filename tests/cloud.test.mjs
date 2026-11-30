@@ -1,10 +1,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, mkdtemp, rm, mkdir, writeFile, lstat } from 'node:fs/promises';
+import { readFile, readdir, mkdtemp, rm, mkdir, writeFile, lstat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createWorker } from '../worker/index.js';
-import { buildCloud, projectRoot } from '../scripts/build-cloud.mjs';
+import { buildCloud, projectRoot, publicFiles } from '../scripts/build-cloud.mjs';
+
+const audioEngineFiles = [
+  'audio-engine.js', 'audio-worker.js', 'audio-pipeline.js',
+  'harmony-rules.js', 'noise-engine.js', 'pitch-engine.js',
+];
+const vendorFiles = [
+  'vendor/rnnoise/rnnoise.mjs', 'vendor/rnnoise/LICENSE-APACHE-2.0.txt',
+  'vendor/rnnoise/LICENSE-RNNOISE.txt', 'vendor/rnnoise/NOTICE.txt',
+  'vendor/signalsmith-stretch-1.3.2.js', 'vendor/signalsmith-license.txt',
+  'vendor/signalsmith-notice.txt',
+];
+
+async function listFiles(directory, prefix = '') {
+  const files = [];
+  for (const entry of await readdir(directory, {withFileTypes: true})) {
+    const name = prefix + entry.name;
+    assert.ok(entry.isFile() || entry.isDirectory(), `Unexpected special file: ${name}`);
+    if (entry.isDirectory()) files.push(...await listFiles(join(directory, entry.name), name + '/'));
+    else files.push(name);
+  }
+  return files.sort();
+}
 
 const body = '<!doctype html><title>陪你唱</title>';
 const audioBytes = Buffer.from([0, 255, 128, 0, 32, 127, 195, 40, 254]);
@@ -100,7 +122,26 @@ test('malformed and encoded traversal requests are rejected', async () => {
   assert.equal((await request('/assets/../server.py')).status, 404);
 });
 
-test('the cloud build ships exact public files and original accompaniment bytes as static assets', async () => {
+test('public allowlist includes pinned audio engines and licenses without exposing other vendor files', async () => {
+  const fixture = await mkdtemp(join(tmpdir(), 'duet-public-files-test-'));
+  try {
+    await mkdir(join(fixture, 'assets'));
+    await mkdir(join(fixture, 'vendor/rnnoise'), {recursive: true});
+    await writeFile(join(fixture, 'vendor/development.js'), 'private development helper');
+    await writeFile(join(fixture, 'vendor/rnnoise/model-debug.json'), '{"debug":true}');
+    await writeFile(join(fixture, 'assets/unlisted.json'), '{}');
+    await writeFile(join(fixture, 'assets/cover.svg'), '<svg/>');
+    const files = await publicFiles(fixture);
+    for (const file of audioEngineFiles) assert.ok(files.includes(file), `Missing audio runtime: ${file}`);
+    assert.deepEqual(files.filter(file => file.startsWith('vendor/')).sort(), [...vendorFiles].sort());
+    assert.deepEqual(files.filter(file => file.startsWith('assets/')), ['assets/cover.svg']);
+    assert.equal(new Set(files).size, files.length);
+  } finally {
+    await rm(fixture, {recursive: true, force: true});
+  }
+});
+
+test('the cloud build ships exact engines, licenses and original accompaniment bytes as static assets', async () => {
   const output = await mkdtemp(join(tmpdir(), 'duet-cloud-test-'));
   try {
     await mkdir(join(output, 'server'));
@@ -110,9 +151,15 @@ test('the cloud build ships exact public files and original accompaniment bytes 
     assert.ok(result.assets >= 27);
     assert.equal(result.client, join(output, 'client'));
     assert.ok(result.bytes < 64 * 1024 * 1024);
-    for (const file of ['index.html', 'app.js', 'assets/player.svg', 'assets/wo-zhidao.m4a', 'assets/wo-zhidao.lrc', 'assets/dou-quan.m4a', 'assets/dou-quan.lrc']) {
+    const files = await publicFiles(projectRoot);
+    assert.equal(result.assets, files.length + 2);
+    for (const file of [...audioEngineFiles, ...vendorFiles, 'assets/wo-zhidao.m4a', 'assets/dou-quan.m4a']) {
+      assert.ok(files.includes(file), `Missing deployed asset: ${file}`);
+    }
+    for (const file of files) {
       assert.deepEqual(await readFile(join(result.client, file)), await readFile(resolve(projectRoot, file)), file);
     }
+    assert.deepEqual(await listFiles(result.client), [...files, 'api/status', 'api/health'].sort());
     for (const privateFile of ['server.py', '.env', 'README.md', 'worker/index.js', 'tests/cloud.test.mjs', '.openai/hosting.json']) {
       await assert.rejects(lstat(join(result.client, privateFile)), {code: 'ENOENT'}, privateFile);
     }

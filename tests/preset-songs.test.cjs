@@ -59,7 +59,7 @@ function fixture({failure, confirm = true} = {}) {
     set: (id, text, error = false) => { element(id).textContent = text; messages.set(id, {text, error}); },
     time: seconds => `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(1).padStart(4, '0')}`,
     confirm: () => { calls.confirmation++; return confirm; },
-    resetMixExport: () => calls.reset++, halt() {}, quietPhrase() {},
+    resetMixExport: () => calls.reset++, resetVoiceEngine() {}, halt() {}, quietPhrase() {},
     heightBars: () => [], buildFlowEnvelope() {}, buildRecordLyrics() {}, updateRecordLyrics() {},
     current: () => context.position, clock() {}, render: () => calls.render++,
     renderPhrases() {}, compileMask() {},

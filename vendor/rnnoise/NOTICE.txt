@@ -1,0 +1,13 @@
+@shiguredo/rnnoise-wasm 2025.1.5
+Official package: https://www.npmjs.com/package/@shiguredo/rnnoise-wasm
+Source: https://github.com/shiguredo/rnnoise-wasm/tree/2025.1.5
+Vendored from package dist/rnnoise.js as rnnoise.mjs, contents unchanged.
+Wrapper license: Apache-2.0 (LICENSE-APACHE-2.0.txt).
+Embedded RNNoise license: BSD-3-Clause (LICENSE-RNNOISE.txt).
+RNNoise source revision: 70f1d256acd4b34a572f999a05c87bf00b67730d
+Upstream build source: https://github.com/shiguredo/rnnoise-wasm/blob/2025.1.5/build-rnnoise.sh
+
+RNNoise processes 480-sample frames at 48 kHz, with PCM float input in the 16-bit numeric range. This revision uses delayed spectral features plus overlap-add, producing 960 samples of algorithmic delay. The application adapter flushes those samples and removes the delay before dry/wet mixing.
+
+Package tarball sha512 (base64): 9YJxzzHftlW936E5z9aEKK2CrPfUgc3HgZ2keyQ5e2Pb5bx+6tykYQ2Gyudvxd7Sxmlnar7SemDMFfx0OuVuGA==
+Vendored module sha256: e6958293a0118bf9860cb2753332f7562531cc987c914552c426cd7d7180a63e

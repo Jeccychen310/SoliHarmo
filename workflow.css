@@ -491,3 +491,49 @@ body[data-page="1"] .caption p { margin: 2px 0 0; }
   #step2 .harmony-choice button,
   #step2 .harmony-lyric-line { transition: none; }
 }
+/* Voice processing stays inside the same quiet, pixel-window visual system. */
+#step2 .voice-settings { margin: 24px 0 18px; border: 1px solid #abb3bc; background: #f8f6f1; box-shadow: inset 1px 1px #fff, 2px 2px #d6d6d2; }
+#step2 .voice-settings-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 18px; background:#dce4e9; border-bottom:1px solid #b6bec6; }
+#step2 .voice-settings-heading h2 { margin:0; font-size:17px; }
+#step2 .voice-settings-heading span { font-size:12px; color:#576780; }
+#step2 .voice-settings fieldset { border:0; margin:17px 18px 13px; padding:0; min-width:0; }
+#step2 .voice-settings legend { margin-bottom:10px; font-size:13px; color:#636d7d; }
+#step2 .voice-chips { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+#step2 .voice-chips label { display:flex; align-items:center; gap:10px; border:1px solid #c3c7c9; padding:12px; margin:0; cursor:pointer; background:#f2f0eb; box-shadow:inset 1px 1px #fff; }
+#step2 .voice-chips label:has(:checked) { background:#dce5ed; border-color:#7e90aa; }
+#step2 .voice-chips label:nth-child(1):has(:checked) { background:#e1e6dc; border-color:#9aa88e; }
+#step2 .voice-chips label:nth-child(3):has(:checked) { background:#e9dfe4; border-color:#b49aa9; }
+#step2 .voice-settings input[type="checkbox"] { appearance:auto; width:17px; height:17px; min-width:17px; margin:0; accent-color:#647d9e; box-shadow:none; }
+#step2 .voice-settings small { display:block; font-size:12px; font-weight:400; color:#646f7c; margin-top:3px; }
+#step2 .voice-processing { display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:14px 18px; border-top:1px solid #dedfdb; }
+#step2 .voice-processing label { display:flex; align-items:flex-start; gap:10px; margin:0; font-size:14px; cursor:pointer; }
+#step2 .voice-processing input { margin-top:3px!important; }
+#step2 .voice-compare { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:0 18px 16px; }
+#step2 .voice-compare button { padding:8px 14px; font-size:13px; min-height:40px; }
+#step2 .voice-compare span { color:#6b7582; font-size:12px; }
+#step2 .harmony-theory { padding:14px 18px; border-top:1px solid #d9dcd9; margin:0; }
+#step2 .harmony-theory summary { cursor:pointer; font-size:14px; }
+#step2 .harmony-theory p, #step2 #externalEngineNote { font-size:12px; line-height:1.7; color:#626e7f; margin:10px 0; }
+#step2 .harmony-theory #chordError { color:#985365; }
+#step2 #externalEngineNote { padding:0 18px 14px; }
+#step2 .harmony-key { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:16px; }
+#step2 .harmony-key label { margin:0; }
+#step2 .harmony-key select { font-size:14px; padding:7px 10px; min-width:90px; }
+#step2 .harmony-theory label { font-size:13px; }
+#step2 #harmonyChords { display:block; width:100%; min-height:88px; box-sizing:border-box; margin-top:8px; padding:10px; resize:vertical; font:14px/1.7 ui-monospace,monospace; color:#364258; background:#fffefa; border:1px solid #b8bfc6; border-radius:1px; }
+#step2 .engine-progress { display:flex; align-items:center; gap:12px; flex-wrap:wrap; min-height:28px; }
+#step2 #cancelEngine { color:#8e5667; margin-left:auto; font-size:13px; }
+#step2 .voice-chips label:hover { box-shadow:inset 1px 1px #fff,0 0 13px #b8cde355; }
+#step2 .voice-chips label:focus-within { outline:2px solid #697f9e; outline-offset:2px; }
+#step2 .voice-settings fieldset:disabled label { opacity:.55; cursor:default; }
+#step3 #engineSummary { padding:10px 12px; margin:0 0 18px; border-left:3px solid #a1b2a0; background:#e8ece4; line-height:1.7; font-size:12px; }
+#step3 #engineSummary:empty { display:none; }
+@media(max-width:600px){
+ #step2 .voice-settings-heading { padding:12px; }
+ #step2 .voice-settings fieldset { margin:14px 12px; }
+ #step2 .voice-chips { gap:6px; }
+ #step2 .voice-chips label { flex-direction:column; align-items:flex-start; padding:10px 7px; font-size:13px; gap:7px; }
+ #step2 .voice-chips small { font-size:10px; }
+ #step2 .voice-processing { grid-template-columns:1fr; padding:14px 12px; }
+ #step2 .voice-compare,#step2 .harmony-theory { padding-left:12px; padding-right:12px; }
+}

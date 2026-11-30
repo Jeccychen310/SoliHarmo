@@ -1,0 +1,14 @@
+Signalsmith Stretch 1.3.2 (MIT)
+Author: Geraint Luff / Signalsmith Audio Ltd.
+Official source: https://github.com/Signalsmith-Audio/signalsmith-stretch
+Release: https://registry.npmjs.org/signalsmith-stretch/-/signalsmith-stretch-1.3.2.tgz
+Release archive SHA-256: 345e774c8d5f680bc0156d788ff0f3f08d47bd307a8a262a7c0d5d887b230909
+
+This file vendors the Emscripten factory portion of SignalsmithStretch.js from
+the release, up to (excluding) function registerWorkletProcessor. The official
+web/Makefile concatenates this factory with web-wrapper.js. The latter is an
+AudioWorklet convenience wrapper and is not used by this offline renderer.
+The original generated factory and embedded WASM binary are unchanged. A
+license/provenance comment and globalThis.StudioSignalsmithFactory alias are
+added for loading in classic scripts, module workers and CommonJS tests.
+No CDN or runtime download is needed. See signalsmith-license.txt.

@@ -59,7 +59,7 @@ body[data-page="1"] .companion{border-color:#49604f;background:#1a2722;margin-to
     <div class="home-main">
       <section class="retro-window sing-window" aria-labelledby="singTitle">
         <div class="window-bar"><h2 id="singTitle"><img src="assets/microphone.svg" alt="">从本地上传伴奏</h2><span class="window-dots" aria-hidden="true"><i></i><i></i></span></div>
-        <div class="sing-content"><h3 class="sing-greeting">指定伴奏演唱模式</h3><p class="sing-description">如果你已经有伴奏，可以上传后直接开始录音，我们会帮你生成属于你音色的低三度和高三度和声。</p>
+        <div class="sing-content"><h3 class="sing-greeting">指定伴奏演唱模式</h3><p class="sing-description">如果你已经有伴奏，可以上传后直接开始录音，我们会用你的声音配唱，可选高低三度或高六度和声。</p>
           <div class="sing-body"><div class="upload-zone" id="homeDrop" role="group" aria-label="选择或拖入伴奏">
             <img class="upload-art pixel-art" src="assets/music-file.svg" alt="" width="88" height="96">
             <button class="primary hero-button" id="homeImport">选伴奏 <span aria-hidden="true">＋</span></button>
@@ -127,11 +127,31 @@ body[data-page="1"] .companion{border-color:#49604f;background:#1a2722;margin-to
 <div class="harmony-selection-footer"><span id="selectedLineCount" role="status"></span><button id="noWords" class="flat">清空选择</button></div>
 <details class="lyric-import"><summary>导入或更换 LRC</summary><p>歌词时间需与伴奏对应。每行原词，都是一整句。</p><label for="lyricsFileEdit">LRC 歌词文件</label> <input id="lyricsFileEdit" type="file" accept=".lrc,text/plain"><textarea id="lyricsTextEdit" aria-label="粘贴 LRC 歌词" placeholder="[00:12.00]第一句歌词" maxlength="50000"></textarea><button id="lyricsApplyEdit" class="secondary">使用粘贴内容</button><p id="lyricsStatusEdit" role="status"></p></details>
 </section>
+<section class="voice-settings" aria-labelledby="voiceSettingsTitle">
+<div class="voice-settings-heading"><h2 id="voiceSettingsTitle">和声怎么唱</h2><span>留住你的声音</span></div>
+<fieldset id="harmonyVoices"><legend>选声部</legend><div class="voice-chips">
+<label><input type="checkbox" name="harmonyVoice" value="lower-third" checked><span>低三度<small>温柔托住</small></span></label>
+<label><input type="checkbox" name="harmonyVoice" value="upper-third" checked><span>高三度<small>明亮一点</small></span></label>
+<label><input type="checkbox" name="harmonyVoice" value="upper-sixth"><span>高六度<small>轻轻飞起来</small></span></label>
+</div></fieldset>
+<div class="voice-processing">
+<label><input id="gentleNoise" type="checkbox" checked><span>轻度降噪<small>轻轻压低底噪，原声一直保留</small></span></label>
+<label><input id="preserveFormants" type="checkbox" checked><span>保留我的音色<small>移调时保护人声共振峰</small></span></label>
+</div>
+<div class="voice-compare"><button id="listenRaw" type="button" class="secondary">听原声</button><button id="listenClean" type="button" class="secondary">听处理后</button><span>同一段，对比听听</span></div>
+<details class="harmony-theory"><summary>调性与和弦</summary>
+<div class="harmony-key"><label for="harmonyKey">调性</label><select id="harmonyKey"><option value="auto">自动听调</option><option value="0">C</option><option value="1">C♯ / D♭</option><option value="2">D</option><option value="3">E♭</option><option value="4">E</option><option value="5">F</option><option value="6">F♯ / G♭</option><option value="7">G</option><option value="8">A♭</option><option value="9">A</option><option value="10">B♭</option><option value="11">B</option></select><select id="harmonyMode" aria-label="大调或小调" disabled><option value="major">大调</option><option value="minor">小调</option></select></div>
+<p>高六度按调性配唱，并非固定升 9 个半音。自动听调不合适时，可以手动调整。</p>
+<label for="harmonyChords">跟随和弦（可选）</label><textarea id="harmonyChords" maxlength="5000" rows="3" spellcheck="false" placeholder="[00:00] C&#10;[00:08] Am&#10;[00:16] Fmaj7" aria-describedby="chordHelp chordError"></textarea>
+<p id="chordHelp">时间与伴奏一致；留空时按调性配唱。填写后和弦音优先，三度、六度会随和弦微调。</p><p id="chordError" class="error" role="status"></p>
+</details>
+<p id="externalEngineNote" hidden>外部模型按服务自身规则生成；声部、调性和音色设置仅适用于本地引擎。</p>
+</section>
 <div class="harmony-action-row"><p id="selectionNext" class="next-help" role="status"></p><button id="generate" class="primary">生成和声 →</button></div>
-<output id="genInfo" class="status" role="status"></output>
-<details class="advanced"><summary>和声引擎</summary><label for="mode">生成模式</label> <select id="mode"><option value="local">本地双声部 · 柔化人声</option></select></details>
+<div class="engine-progress"><output id="genInfo" class="status" role="status"></output><button id="cancelEngine" class="flat" type="button" hidden>取消处理</button></div>
+<details class="advanced"><summary>和声引擎</summary><label for="mode">生成模式</label> <select id="mode"><option value="local">本地人声 · 共振峰保护</option></select></details>
 <div class="row actions"><button class="secondary" data-go="1">← 返回录歌</button></div></section>
-<section class="panel" id="step3" tabindex="-1" hidden><p class="label">04 / 听合唱</p><h1>听听我们的合唱</h1><p class="intro">听听合在一起的声音，也可以单独听每一轨。</p><div id="dock3"></div><div id="previewScore" class="score"></div><div class="row mode-row" aria-label="试听模式"><button data-mode="mix" aria-pressed="true">混音</button><button data-mode="harmony" aria-pressed="false">只听和声</button><button data-mode="bed" aria-pressed="false">只听伴奏</button><button data-mode="voice" aria-pressed="false">只听原声</button></div><div class="row actions"><button class="secondary" data-go="2">← 调整和声范围</button><button class="primary" data-go="4">去调音量 →</button></div></section>
+<section class="panel" id="step3" tabindex="-1" hidden><p class="label">04 / 听合唱</p><h1>听听我们的合唱</h1><p class="intro">听听合在一起的声音，也可以单独听每一轨。</p><p id="engineSummary" class="status"></p><div id="dock3"></div><div id="previewScore" class="score"></div><div class="row mode-row" aria-label="试听模式"><button data-mode="mix" aria-pressed="true">混音</button><button data-mode="harmony" aria-pressed="false">只听和声</button><button data-mode="bed" aria-pressed="false">只听伴奏</button><button data-mode="voice" aria-pressed="false">只听原声</button><button data-mode="clean" aria-pressed="false">处理后人声</button></div><div class="row actions"><button class="secondary" data-go="2">← 调整和声范围</button><button class="primary" data-go="4">去调音量 →</button></div></section>
 <section class="panel" id="step4" tabindex="-1" hidden><p class="label">05 / 调音量</p><h1>调到你喜欢的声音</h1><p class="intro">一边听，一边调。想再唱一遍，就点「自己唱」。</p><div class="row mode-row"><button id="mixListen" aria-pressed="true">听混音</button><button id="mixLive" aria-pressed="false">自己唱</button><button class="flat" id="fromTake">跳到录音起点</button><button class="flat" id="fromZero">从头播放</button></div><div id="dock4"></div><div class="mixer" id="mixer"></div><div id="liveScore" class="score"></div><div class="row actions"><button class="secondary" data-go="3">← 返回试听</button><button class="flat" id="getLrc">下载歌词</button><button id="getRaw" class="flat">下载原声</button><button class="primary" id="getMix">下载合唱 WAV</button></div><div class="export-result"><output id="exportInfo" role="status"></output><a id="mixDownload" class="button" hidden>保存合唱 WAV ↓</a></div></section>
 <div id="transport" class="transport" hidden><div class="row transport-title"><strong id="songLabel">伴奏播放头</strong><output id="clock">0:00.0 / 0:00.0</output></div><div class="song-wave" id="songWave" aria-hidden="true"></div><canvas id="flowWave" class="flow-wave" aria-hidden="true" hidden></canvas><div class="seek-wrap"><div class="take-band" id="takeBand" hidden></div><input type="range" id="seek" min="0" max="0" step="0.01" value="0" aria-label="伴奏位置" disabled></div><div class="row"><button id="play" class="secondary">▶ 播放伴奏</button><button id="jumpBack" class="flat">−5 秒</button><button id="jumpAhead" class="flat">＋5 秒</button><span id="takeRange" class="status"></span></div></div>
 </article><aside class="companion" id="companion" data-state="idle"><figure><div class="art"><img src="assets/player.svg" alt="像素音乐播放器，陪你一起唱"><svg class="hand" viewBox="0 0 60 68" aria-hidden="true"><path d="M18 56v-8H12V35h7V21h7v-8h8v8h8v10h7v17h-6v12H26v-4Z" fill="#ffc69d" stroke="#4d2945" stroke-width="4"/><path d="M25 22v12m9-12v12m8-5v10" stroke="#c37671" stroke-width="3"/></svg><svg class="handmic" viewBox="0 0 80 100" aria-hidden="true"><path d="M28 48h16v36H28z" fill="#614369" stroke="#321c37" stroke-width="4"/><path d="M23 15h26v7h7v22h-7v8H23v-8h-7V22h7z" fill="#f7a9c3" stroke="#321c37" stroke-width="4"/><path d="M25 25h21m-21 9h21m-17 9h13" stroke="#8d4d77" stroke-width="3"/><path d="M25 60h25v12H38v12H22V72h-6V60z" fill="#ffc69d" stroke="#321c37" stroke-width="3"/></svg><span class="musicnote" aria-hidden="true">♫</span></div><div class="portrait-label"><i></i><span id="portraitState">等你选歌</span></div></figure><div class="caption"><strong>小悠 <small> / 陪唱伙伴</small></strong><p id="companionCopy">“第一句你先唱。”</p></div></aside></div><footer>戴上耳机，慢慢唱。<span>·</span>日记与录音保存在此浏览器</footer></main>
@@ -196,5 +216,7 @@ body[data-page="1"] .companion{border-color:#49604f;background:#1a2722;margin-to
 <script src="diary.js"></script>
 <script src="mic-meter.js"></script>
 <script src="harmony-lyrics.js"></script>
+<script src="harmony-rules.js"></script>
+<script src="audio-engine.js"></script>
 <script src="app.js"></script>
 <script src="home.js"></script></body></html>

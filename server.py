@@ -18,6 +18,16 @@ lyric_engine = None
 OPENAI_KEY=os.getenv('OPENAI_API_KEY','').strip()
 CLOUD_MODEL='gpt-transcribe'
 CLOUD_LIMIT=threading.BoundedSemaphore(3)
+PUBLIC_FILES = frozenset({
+    '/theme.css', '/workflow.css', '/diary.js', '/app.js', '/home.js',
+    '/asr-worker.js', '/mic-meter.js', '/harmony-lyrics.js',
+    '/audio-engine.js', '/audio-worker.js', '/audio-pipeline.js',
+    '/harmony-rules.js', '/noise-engine.js', '/pitch-engine.js',
+    '/vendor/rnnoise/rnnoise.mjs', '/vendor/rnnoise/LICENSE-APACHE-2.0.txt',
+    '/vendor/rnnoise/LICENSE-RNNOISE.txt', '/vendor/rnnoise/NOTICE.txt',
+    '/vendor/signalsmith-stretch-1.3.2.js', '/vendor/signalsmith-license.txt',
+    '/vendor/signalsmith-notice.txt',
+})
 
 class Handler(BaseHTTPRequestHandler):
     def send(self, payload, mime='text/plain; charset=utf-8', status=200):
@@ -39,9 +49,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send((ROOT/'index.html').read_bytes(), 'text/html; charset=utf-8')
         elif route == '/api/status':
             self.send(json.dumps({'app': 'duet-studio-pixel', 'harmonizer': bool(URL and MODEL), 'lyrics': bool(LYRICS_MODEL), 'cloudLyrics': bool(OPENAI_KEY), 'decode': bool(shutil.which('ffmpeg'))}).encode(), 'application/json')
-        elif route in ('/theme.css', '/workflow.css', '/diary.js', '/app.js', '/home.js', '/asr-worker.js', '/mic-meter.js', '/harmony-lyrics.js') or re.fullmatch(r'/assets/[a-z0-9-]+\.(?:svg|lrc|m4a|mp3|wav|ogg|flac)', route):
+        elif route in PUBLIC_FILES or re.fullmatch(r'/assets/[a-z0-9-]+\.(?:svg|lrc|m4a|mp3|wav|ogg|flac)', route):
             file = (ROOT / route.lstrip('/')).resolve()
-            types = {'.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml',
+            types = {'.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+                     '.mjs': 'text/javascript; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml',
                      '.lrc': 'text/plain; charset=utf-8', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg',
                      '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.flac': 'audio/flac'}
             if file.is_relative_to(ROOT.resolve()) and file.is_file() and file.suffix in types:

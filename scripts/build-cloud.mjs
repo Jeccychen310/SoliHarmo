@@ -3,7 +3,22 @@ import { resolve, dirname, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const PUBLIC_FILES = ['index.html', 'theme.css', 'workflow.css', 'app.js', 'home.js', 'diary.js', 'asr-worker.js', 'mic-meter.js', 'harmony-lyrics.js'];
+export const PUBLIC_FILES = [
+  'index.html', 'theme.css', 'workflow.css', 'app.js', 'home.js', 'diary.js',
+  'asr-worker.js', 'mic-meter.js', 'harmony-lyrics.js',
+  'audio-engine.js', 'audio-worker.js', 'audio-pipeline.js',
+  'harmony-rules.js', 'noise-engine.js', 'pitch-engine.js',
+];
+// Ship only these pinned engines and their notices; vendor/ is not a public directory wildcard.
+export const PUBLIC_VENDOR_FILES = [
+  'vendor/rnnoise/rnnoise.mjs',
+  'vendor/rnnoise/LICENSE-APACHE-2.0.txt',
+  'vendor/rnnoise/LICENSE-RNNOISE.txt',
+  'vendor/rnnoise/NOTICE.txt',
+  'vendor/signalsmith-stretch-1.3.2.js',
+  'vendor/signalsmith-license.txt',
+  'vendor/signalsmith-notice.txt',
+];
 export const PUBLIC_ASSET_NAME = /^[a-z0-9-]+\.(?:svg|lrc|m4a|mp3|wav|ogg|flac)$/;
 export const CLOUD_STATUS = Object.freeze({
   app: 'duet-studio-pixel', hosting: 'cloud-static', audioProcessing: 'browser', recordingStorage: 'browser',
@@ -14,7 +29,7 @@ export async function publicFiles(root = projectRoot) {
   const assets = (await readdir(resolve(root, 'assets'), { withFileTypes: true }))
     .filter(entry => entry.isFile() && PUBLIC_ASSET_NAME.test(entry.name))
     .map(entry => `assets/${entry.name}`).sort();
-  return [...PUBLIC_FILES, ...assets];
+  return [...PUBLIC_FILES, ...PUBLIC_VENDOR_FILES, ...assets];
 }
 
 export async function buildCloud(root = projectRoot, out = resolve(root, 'dist')) {
@@ -42,7 +57,9 @@ export async function buildCloud(root = projectRoot, out = resolve(root, 'dist')
   await mkdir(resolve(out, '.openai'), {recursive: true});
   let bytes = 0;
   for (const file of files) {
-    await copyFile(resolve(root, file), resolve(client, file));
+    const destination = resolve(client, file);
+    await mkdir(dirname(destination), {recursive: true});
+    await copyFile(resolve(root, file), destination);
     bytes += (await lstat(resolve(client, file))).size;
   }
   const generated = {
