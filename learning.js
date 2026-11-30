@@ -61,6 +61,7 @@ function updateCoach(state){
  $('homeDrop').classList.toggle('is-loading',!!state.busy);$('homeDrop').setAttribute('aria-busy',String(!!state.busy));
  if(!coach)return;
  let title=info.title,body=info.body,result=info.result;
+ if(state.step===1&&state.acapella){title='唱你记得的旋律';body='这首是清唱模式，没有伴奏与内置歌词。点「开始录音」，留下自己的声音。';result='录完后：给整段加和声，或导入 LRC 选择字词';}
  if(state.step===1){
   if(state.requestingMic){title='请允许麦克风，准备听见你';body='在浏览器的权限提示里选择允许。授权前不会开始录音。';result='还没准备好也没关系，可以用示例继续。'}
   else if(state.stopping||state.busy){title='正在整理这一遍';body='保留你的原声，准备下一步的和声选择。';result='处理完成后继续，原声不会被移调覆盖。'}

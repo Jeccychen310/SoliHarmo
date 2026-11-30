@@ -13,10 +13,19 @@ const micMeter=window.StudioMicMeter?.create($('micInputMeter'));
 // Catalog entries carry their own audio, original LRC and display metadata.
 const builtInSongs=Object.freeze({
   2:{title:'Back to December',artist:'Taylor Swift',cover:'assets/cover-winter.svg',audioElement:'builtInSong',lyricsElement:'builtInLyrics'},
-  6:{title:'我知道',artist:'BY2',cover:'assets/cover-wo-zhidao.svg',audioUrl:'assets/wo-zhidao.m4a',lyricsUrl:'assets/wo-zhidao.lrc',lyricsNote:'当前歌词到 2:20，后半段待补充。'},
-  7:{title:'兜圈',artist:'林宥嘉',cover:'assets/cover-dou-quan.svg',audioUrl:'assets/dou-quan.m4a',lyricsUrl:'assets/dou-quan.lrc'}
+  6:{title:'我知道',artist:'BY2',cover:'assets/cover-wo-zhidao-painted.jpg',audioUrl:'assets/wo-zhidao.m4a',lyricsUrl:'assets/wo-zhidao.lrc',lyricsNote:'当前歌词到 2:20，后半段待补充。'},
+  7:{title:'兜圈',artist:'林宥嘉',cover:'assets/cover-dou-quan-painted.jpg',audioUrl:'assets/dou-quan.m4a',lyricsUrl:'assets/dou-quan.lrc'}
 });
 const featuredAlbum=7;
+// Named classics have a clear a cappella route until accompaniment is supplied.
+const acapellaSongs=Object.freeze({
+  0:{title:'后来',artist:'刘若英',cover:'assets/cover-houlai.jpg',tag:'传唱经典',acapella:true},
+  1:{title:'江南',artist:'林俊杰',cover:'assets/cover-jiangnan.jpg',tag:'华语金曲',acapella:true},
+  3:{title:'小幸运',artist:'田馥甄',cover:'assets/cover-amber.svg',tag:'青春回忆',acapella:true},
+  4:{title:'晴天',artist:'周杰伦',cover:'assets/cover-coast.svg',tag:'校园回忆',acapella:true},
+  5:{title:'遇见',artist:'孙燕姿',cover:'assets/cover-night.svg',tag:'温柔情歌',acapella:true}
+});
+let acapellaMode=false;
 
 
 const noteNames=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
@@ -134,18 +143,18 @@ function render(){
  const locked=busy||!!recording||generating;
  for(const b of arrNode){const n=+b.dataset.go;b.disabled=locked||n===1&&!bed||n===2&&!ref||n>=3&&!arranged.length;if(n===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')}
  for(const id of ['sample','backFile','homeImport','homeFeatured','welcomeDemo','freeSing','openLibrary','openRecordings','learnHarmony'])if($(id))$(id).disabled=locked;
- document.querySelectorAll('[data-album]').forEach(b=>b.disabled=locked);$('featured').disabled=locked||!builtInSongs[albumIndex];
+ document.querySelectorAll('[data-album]').forEach(b=>b.disabled=locked);$('featured').disabled=locked||!(builtInSongs[albumIndex]||acapellaSongs[albumIndex]);
  $('record').disabled=!bed||busy||generating||recording?.stopping;$('recordText').textContent=recording?'停止录音':requestingMic?'等待麦克风授权…':'开始录音';
  $('holdMark').disabled=!recording||!!recording.stopping;$('useTake').hidden=!ref;$('useTake').disabled=locked;$('exampleTake').hidden=!!recording||!!ref;$('exampleTake').disabled=locked;$('seek').disabled=!bed||locked;
  for(const id of ['play','jumpBack','jumpAhead'])$(id).disabled=!bed||locked;
  for(const id of ['mode','wholeHarmony','partialHarmony','lyricsFile','lyricsText','lyricsApply','lyricsFileEdit','lyricsTextEdit','lyricsApplyEdit'])$(id).disabled=locked;
  syncHarmonySelection(locked);syncVoiceSettings(locked);
  $('getLrc').disabled=locked||!phrases.length;
- $('play').hidden=step===1;set('recordingTip',recording?' · 正在跟伴奏录音，停止后可重新定位':'');
+ $('play').hidden=step===1;set('recordingTip',recording?(acapellaMode?' · 正在清唱录音':' · 正在跟伴奏录音，停止后可重新定位'):'');
  $('play').textContent=player?'Ⅱ 暂停':step===1||activeMode()==='bed'?'▶ 播放伴奏':step===4&&liveMix?'▶ 开始自己唱':activeMode()==='harmony'?'▶ 播放和声':activeMode()==='voice'?'▶ 听听原声':activeMode()==='clean'?'▶ 听处理后':'▶ 播放混音';
  if(bed&&ref){$('takeBand').hidden=false;$('takeBand').style.left=`${100*takeStart/bed.duration}%`;$('takeBand').style.width=`${100*ref.duration/bed.duration}%`;set('takeRange',`录音 ${time(takeStart)}–${time(takeStart+ref.duration)}`)}else{$('takeBand').hidden=true;set('takeRange','')}
  syncRecordRoom();portrait();
- window.dispatchEvent(new CustomEvent('studio:state',{detail:{step,busy,recording:!!recording,stopping:!!recording?.stopping,requestingMic,generating,hasTake:!!ref,canGenerate:!$('generate').disabled,partial:!selectAllClip}}));
+ window.dispatchEvent(new CustomEvent('studio:state',{detail:{step,busy,acapella:acapellaMode,recording:!!recording,stopping:!!recording?.stopping,requestingMic,generating,hasTake:!!ref,canGenerate:!$('generate').disabled,partial:!selectAllClip}}));
 }
 function halt(update=true){playEpoch++;if(player){position=current();let p=player;player=null;cancelAnimationFrame(frame);for(const s of p.nodes)try{s.stop()}catch{}}if(update){clock(position);render()}}
 function quietPhrase(){if(phraseNode){try{phraseNode.stop()}catch{}phraseNode=null}}
@@ -176,12 +185,23 @@ function newBed(b,name,preset=null,lyrics=''){
  resetMixExport();resetVoiceEngine();$('harmonyChords').value='';$('harmonyKey').value='auto';halt(false);quietPhrase();session++;rawVoice=null;lyricRef=[];lyricName='';
  for(const id of ['lyricsStatus','lyricsStatusEdit','lyricsText','lyricsTextEdit']){const e=$(id);if(e.tagName==='TEXTAREA')e.value='';else set(id,'')}
  ranges=[];held=null;selectAllClip=false;hearingWindows=[];activeStems=[];faders.clear();example=false;bed=b;songName=name;position=0;
- set('markStatus','想加和声时按住标记。也可以录完再选。');$('holdMark').setAttribute('aria-pressed','false');ref=harm=null;arranged=[];phrases=[];set('genInfo','');pitchCache=null;scrubbing=false;
+ set('markStatus','想加和声时按住标记。也可以录完再选。');$('holdMark').setAttribute('aria-pressed','false');ref=harm=null;arranged=[];phrases=[];set('genInfo','');pitchCache=null;scrubbing=false;acapellaMode=!!preset?.acapella;
  $('seek').max=b.duration;wave=heightBars($('songWave'),b,84);set('songLabel',name);set('recordSongTitle',name);
  $('recordCover').src=preset?.cover||(name==='随便唱唱'?'assets/microphone.svg':'assets/music-file.svg');
- set('recordArtist',preset?`${preset.artist} · 内置伴奏`:'当前歌曲 · 已载入伴奏');
+ set('recordArtist',preset?`${preset.artist} · ${acapellaMode?'清唱模式 · 无伴奏':'内置伴奏'}`:'当前歌曲 · 已载入伴奏');
+ set('recordTimelineTitle',acapellaMode?'清唱时间轴':'伴奏时间轴');
  buildFlowEnvelope();if(preset&&lyrics)loadLyrics(lyrics,`内置歌词 · ${preset.title}`);else buildRecordLyrics();
  set('backInfo',`${time(b.duration)} · 拖动后可先试听`);set('recInfo',preset?.lyricsNote||'');clock(0);render();
+}
+function startAcapella(index=null){
+ if(busy||recording||generating)return false;
+ const song=index===null?{title:'随便唱唱',artist:'随心清唱',cover:'assets/microphone.svg',acapella:true}:acapellaSongs[index];
+ if(!song)return false;
+ if(ref&&!confirm('开始新的清唱会替换当前片段，已保存的录音会保留。继续吗？'))return false;
+ const silence=audio().createBuffer(1,MAX*sampleRate,sampleRate);
+ newBed(silence,song.title,song);navigate(1);
+ set('recInfo','清唱模式：没有伴奏和内置歌词。点「开始录音」，唱你记得的旋律；录完可以给整段加和声，也可导入 LRC 选字词。');
+ return true;
 }
 async function loadBackingFile(f){const input=$('backFile');if(!f||busy||recording||generating)return;if(ref&&!confirm('更换伴奏会清空当前录音和选择。继续吗？')){input.value='';return}busy=true;halt();set('backInfo','正在准备伴奏…');set('homeStatus','正在读取伴奏，准备好就带你进录音室…');render();try{if(f.size>55_000_000)throw Error('伴奏最大 55 MB。');let a;try{a=await audio().decodeAudioData(await f.arrayBuffer())}catch{if(!canDecode)throw Error('浏览器无法解码这个文件。请换 MP3 / WAV，或用带 FFmpeg 的本机服务。');const r=await fetch('/api/decode-backing',{method:'POST',body:f,headers:{'Content-Type':'application/octet-stream'},signal:AbortSignal.timeout(75000)});if(!r.ok)throw Error(await r.text());a=await audio().decodeAudioData(await r.arrayBuffer())}if(a.duration<.7||a.duration>900)throw Error('支持 0.7 秒至 15 分钟的伴奏。');newBed(a,f.name);navigate(1)}catch(err){set('backInfo',err.message,true);set('homeStatus',err.message,true)}finally{busy=false;input.value='';render()}}
 $('backFile').onchange=e=>loadBackingFile(e.target.files[0]);
@@ -361,17 +381,17 @@ async function loadBuiltInSong(index){
  }catch(e){set('backInfo','歌曲加载失败。请重试，或导入自己的伴奏。',true);set('homeStatus','歌曲加载失败。请重试，或上传自己的伴奏。',true)}
  finally{busy=false;render()}
 }
-$('featured').onclick=()=>loadBuiltInSong(albumIndex);
+$('featured').onclick=()=>builtInSongs[albumIndex]?loadBuiltInSong(albumIndex):startAcapella(albumIndex);
 
 let micGranted=false,requestingMic=false;
-const covers=[['Coastline','仅供浏览',0],['Night Drive','仅供浏览',3],['Back to December','Taylor Swift · 已内置伴奏',1],['Amber Hours','仅供浏览',2],['Blue Hour','仅供浏览',3],['Still Water','仅供浏览',0],['我知道','BY2 · 已内置伴奏与歌词',4],['兜圈','林宥嘉 · 已内置伴奏与歌词',5]];
+const covers=Array.from({length:8},(_,i)=>{const song=builtInSongs[i]||acapellaSongs[i];return [song.title,`${song.artist} · ${song.acapella?'可清唱 · 暂无伴奏':'已内置伴奏与歌词'}`,song.cover]});
 const shelf=$('shelf'),rack=$('albumRack');let albumIndex=1,albumDrag=null,ignoreSpineUntil=0,wheelUntil=0;const songButton=$('featured');
-const coversNodes=covers.map(([name,meta,art],i)=>{const b=document.createElement('button');b.className='album';b.tabIndex=-1;b.type='button';b.setAttribute('aria-label',`${name}，${meta}`);const img=document.createElement('img');img.alt='';img.draggable=false;img.src=['assets/cover-coast.svg','assets/cover-winter.svg','assets/cover-amber.svg','assets/cover-night.svg','assets/cover-wo-zhidao.svg','assets/cover-dou-quan.svg'][art];const t=document.createElement('span');t.textContent=name;b.append(img,t);b.onclick=()=>{if(performance.now()<ignoreSpineUntil)return;if(i===albumIndex&&builtInSongs[i])songButton.click();else if(i!==albumIndex)chooseAlbum(i)};rack.append(b);return b});
+const coversNodes=covers.map(([name,meta,art],i)=>{const b=document.createElement('button');b.className='album';b.tabIndex=-1;b.type='button';b.setAttribute('aria-label',`${name}，${meta}`);const img=document.createElement('img');img.alt='';img.draggable=false;img.src=art;const t=document.createElement('span');t.textContent=name;b.append(img,t);b.onclick=()=>{if(performance.now()<ignoreSpineUntil)return;if(i===albumIndex&&(builtInSongs[i]||acapellaSongs[i]))songButton.click();else if(i!==albumIndex)chooseAlbum(i)};rack.append(b);return b});
 function paintShelf(at=albumIndex){coversNodes.forEach((el,i)=>{const d=i-at,m=Math.abs(d),sign=Math.sign(d);el.style.setProperty('--x',`calc(var(--spacing) * ${d+(m>0?sign*Math.min(m,1)*.83:0)})`);el.style.setProperty('--y',`${-d*13}px`);el.style.setProperty('--rot',`${-sign*Math.min(64,m*60)}deg`);el.style.setProperty('--sizeFactor',`${1-Math.min(.31,m*.102)}`);el.style.setProperty('--lum',`${1-Math.min(.48,m*.17)}`);el.style.zIndex=20-Math.round(m*4);el.setAttribute('aria-current',String(i===albumIndex))})}
-function chooseAlbum(i){albumIndex=clamp(Math.round(i),0,covers.length-1);paintShelf();set('albumName',covers[albumIndex][0]);set('albumMeta',covers[albumIndex][1]);set('albumCount',`${String(albumIndex+1).padStart(2,'0')} / 0${covers.length}`);songButton.textContent=builtInSongs[albumIndex]?'就唱这首 →':'暂无伴奏';$('jumpFeatured').hidden=!!builtInSongs[albumIndex];$('shelfPrev').disabled=albumIndex===0;$('shelfNext').disabled=albumIndex===covers.length-1;render()}
+function chooseAlbum(i){albumIndex=clamp(Math.round(i),0,covers.length-1);paintShelf();set('albumName',covers[albumIndex][0]);set('albumMeta',covers[albumIndex][1]);set('albumCount',`${String(albumIndex+1).padStart(2,'0')} / 0${covers.length}`);songButton.textContent=builtInSongs[albumIndex]?'就唱这首 →':'清唱这首 →';$('jumpFeatured').hidden=true;$('shelfPrev').disabled=albumIndex===0;$('shelfNext').disabled=albumIndex===covers.length-1;render()}
 $('jumpFeatured').onclick=()=>{chooseAlbum(featuredAlbum);songButton.focus()};
 $('shelfPrev').onclick=()=>chooseAlbum(albumIndex-1);$('shelfNext').onclick=()=>chooseAlbum(albumIndex+1);
-shelf.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();chooseAlbum(albumIndex+(e.key==='ArrowRight'?1:-1))}else if(e.key==='Enter'&&builtInSongs[albumIndex]){e.preventDefault();songButton.click()}};
+shelf.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();chooseAlbum(albumIndex+(e.key==='ArrowRight'?1:-1))}else if(e.key==='Enter'&&(builtInSongs[albumIndex]||acapellaSongs[albumIndex])){e.preventDefault();songButton.click()}};
 shelf.addEventListener('wheel',e=>{e.preventDefault();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(d)<3||performance.now()<wheelUntil)return;wheelUntil=performance.now()+220;chooseAlbum(albumIndex+Math.sign(d))},{passive:false});
 shelf.onpointerdown=e=>{if(e.button!==0)return;albumDrag={x:e.clientX,id:e.pointerId,at:albumIndex,moved:false,dx:0}};
 shelf.onpointermove=e=>{if(!albumDrag||e.pointerId!==albumDrag.id)return;const dx=e.clientX-albumDrag.x;albumDrag.dx=dx;if(Math.abs(dx)>8&&!albumDrag.moved){albumDrag.moved=true;shelf.setPointerCapture(e.pointerId);shelf.classList.add('dragging')}if(albumDrag.moved)paintShelf(clamp(albumDrag.at-dx/(shelf.clientWidth<550?104:150),-.25,covers.length-.75))};
@@ -398,8 +418,8 @@ let recordLyricRows=[],recordLyricIndex=-1,manualLyricIndex=0,flowEnvelope=[];
 const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function syncRecordRoom(){
  document.body.dataset.recording=String(!!recording);document.body.dataset.playing=String(!!player);
- const listening=!!player&&player.mode==='bed';$('previewBed').disabled=!bed||busy||!!recording||generating;
- $('previewBed').setAttribute('aria-pressed',String(listening));set('previewBedText',listening?'暂停伴奏':'试听伴奏');$('previewBed').querySelector('.control-icon').textContent=listening?'Ⅱ':'▷';
+ const listening=!!player&&player.mode==='bed';$('previewBed').disabled=acapellaMode||!bed||busy||!!recording||generating;
+ $('previewBed').setAttribute('aria-pressed',String(listening));set('previewBedText',acapellaMode?'清唱，无需伴奏':listening?'暂停伴奏':'试听伴奏');$('previewBed').querySelector('.control-icon').textContent=listening?'Ⅱ':'▷';
  set('roomState',recording?.stopping?'正在保存…':requestingMic?'等待麦克风授权':recording?'录音中':listening?'试听伴奏中':'准备开唱');
  $('flowWave').hidden=step!==1;for(const el of $('recordLyricsWindow').querySelectorAll('button'))el.disabled=!!recording||busy;
  if(step===1)drawFlowWave(current());

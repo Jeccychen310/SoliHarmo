@@ -8,7 +8,7 @@ export const PUBLIC_FILES = [
   'asr-worker.js', 'mic-meter.js', 'harmony-lyrics.js',
   'audio-engine.js', 'audio-worker.js', 'audio-pipeline.js',
   'harmony-rules.js', 'noise-engine.js', 'pitch-engine.js',
-  'story.js', 'story.css', 'guide.js', 'guide.css', 'learning.js', 'learning.css', 'product.html', 'product.md', 'flow.html',
+  'story.js', 'story.css', 'guide.js', 'guide.css', 'learning.js', 'learning.css', 'discovery.js', 'discovery.css', 'product.html', 'product.md', 'flow.html',
 ];
 // Ship only these pinned engines and their notices; vendor/ is not a public directory wildcard.
 export const PUBLIC_VENDOR_FILES = [
@@ -20,7 +20,7 @@ export const PUBLIC_VENDOR_FILES = [
   'vendor/signalsmith-license.txt',
   'vendor/signalsmith-notice.txt',
 ];
-export const PUBLIC_ASSET_NAME = /^[a-z0-9-]+\.(?:svg|png|lrc|m4a|mp3|wav|ogg|flac)$/;
+export const PUBLIC_ASSET_NAME = /^[a-z0-9-]+\.(?:svg|png|jpg|lrc|m4a|mp3|wav|ogg|flac)$/;
 export const CLOUD_STATUS = Object.freeze({
   app: 'duet-studio-pixel', hosting: 'cloud-static', audioProcessing: 'browser', recordingStorage: 'browser',
   harmonizer: false, lyrics: false, cloudLyrics: false, decode: false,

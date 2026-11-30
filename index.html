@@ -41,7 +41,7 @@ body[data-page="1"] .companion{border-color:#49604f;background:#1a2722;margin-to
 
 </style>
 <link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="workflow.css"><link rel="stylesheet" href="story.css"><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="learning.css"><body><main><header>
+<link rel="stylesheet" href="workflow.css"><link rel="stylesheet" href="story.css"><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="learning.css"><link rel="stylesheet" href="discovery.css"><body><main><header>
 <div class="brand-lockup"><button class="brand brand-home" data-go="0" aria-label="SoliHarmo，回到首页"><img src="assets/logo.svg" alt=""><span>SoliHarmo</span></button><p class="brand-tagline">独唱出发，和声相遇</p></div>
 <div class="header-actions"><button class="companion-hello" id="sayHello" aria-label="和小满打个招呼"><img id="miniCompanion" src="assets/companion-idle.png" alt="小满"><span>小满在这里</span></button><button class="home-return" data-go="0">回到首页 ↖</button><img src="assets/heart.svg" alt=""><span class="header-avatar" aria-label="本机录音室">C</span></div>
 </header><div class="story-ribbon"><span id="storyChapter">序章 / 今天，把声音留在这里</span><p id="storyLine" role="status">“我是小满。你先唱，我会在你选的地方加入。”</p></div>
@@ -63,6 +63,14 @@ body[data-page="1"] .companion{border-color:#49604f;background:#1a2722;margin-to
     <button id="navMine" class="launch-path path-mine"><img src="assets/folder.svg" alt=""><span><strong>去我的曲库</strong><small>回听保存在这个浏览器的录音</small></span><b aria-hidden="true">↗</b></button>
   </nav>
   <div id="homeDrop" class="home-drop-hint">伴奏也可以拖到这里 <button id="homeImport" hidden>选伴奏</button><button id="welcomeDemo" hidden>热门曲库</button></div><output id="homeStatus" class="status" role="status"></output>
+</section>
+
+<section class="song-discovery" aria-labelledby="discoveryTitle">
+  <div class="discovery-heading"><div><p class="discovery-eyebrow"><span aria-hidden="true">♫</span> 不用上传，也能开唱</p><h2 id="discoveryTitle">选一首，开唱吧。</h2><p class="discovery-subtitle">有伴奏的直接唱，熟悉的经典也能清唱。</p></div><button id="discoveryLibrary" class="discovery-more">看看全部歌曲 <span aria-hidden="true">↗</span></button></div>
+  <div class="discovery-layout"><div class="song-shelf"><div class="discovery-filters" role="group" aria-label="筛选推荐歌曲"><button data-song-filter="all" aria-pressed="true">为你推荐 <span>4</span></button><button data-song-filter="backing" aria-pressed="false">伴奏已备好 <span>2</span></button><button data-song-filter="acapella" aria-pressed="false">经典清唱 <span>5</span></button></div><div class="discovery-cards" id="discoveryCards"></div></div>
+  <aside class="singing-chart" aria-labelledby="chartTitle"><div class="chart-heading"><div><span class="chart-kicker">那些想再唱一遍的歌</span><h3 id="chartTitle">经典点唱榜 <span aria-hidden="true">↗</span></h3></div><span class="chart-editorial">编辑精选</span></div><ol id="discoveryChart"></ol><p class="chart-note">推荐顺序，非实时热度排名</p></aside></div>
+  <div class="discovery-foot"><output id="discoveryStatus" role="status" aria-live="polite">从一首歌开始，给自己一点回应。</output><small>封面为歌曲意象插画 · 清唱曲目未内置伴奏与歌词</small></div>
+</section>
   <details class="feature-map" id="featureMap"><summary><span>在 SoliHarmo，你还可以<span class="feature-summary">选字词 · 配三度 / 六度 · 调音 · 留作品</span></span><span class="feature-toggle">展开全景 ＋</span></summary>
     <div class="feature-grid">
       <article><span class="feature-index">01 / 选位置</span><h3>一句，也可以只几个字</h3><p>整段录音、整句或单个字词都能加和声。唱的时候也能按住标记。</p><small>普通 LRC 的字词时间为估算，可试听并微调。</small><button data-tour-scene="2">看看怎么选 →</button></article>
@@ -71,7 +79,6 @@ body[data-page="1"] .companion{border-color:#49604f;background:#1a2722;margin-to
       <article><span class="feature-index">04 / 日常陪伴</span><h3>灵感和练习，都有地方放</h3><p>清唱录音、可记笔记的乐理知识，还有记录唱歌日子的和声日记。</p><div class="feature-links"><a href="flow.html">完整流程 ↗</a></div></article>
     </div>
   </details>
-</section>
   <div class="home-heading"><div><p class="eyebrow">让每一条旋律，都有回应</p><h2 id="coverTitle">声音里的小日常</h2></div><span class="home-date" id="homeDate"></span></div>
   <div class="home-grid">
     <div class="home-main">
@@ -84,16 +91,7 @@ body[data-page="1"] .companion{border-color:#49604f;background:#1a2722;margin-to
         <div id="diaryContent" class="diary-content" aria-live="polite"><p class="status">正在翻开日记…</p></div>
       </section>
     </div>
-    <aside class="home-recommendations" aria-label="歌曲推荐">
-      <section class="retro-window recommendation-window" aria-labelledby="recommendTitle">
-        <div class="window-bar blue-bar"><h2 id="recommendTitle">热门日推</h2><span aria-hidden="true">♪</span></div>
-        <div class="featured-mini"><img src="assets/cover-dou-quan.svg" alt="花园小路的像素插画"><div><h3>兜圈</h3><p>林宥嘉 · 伴奏与歌词</p><button id="homeFeatured" class="small-button">试唱 <span aria-hidden="true">→</span></button></div></div>
-      </section>
-      <section class="retro-window recommendation-window" aria-labelledby="newHarmonyTitle">
-        <div class="window-bar blue-bar"><h2 id="newHarmonyTitle">和声新秀</h2><button class="bar-link" data-go="-1" aria-label="浏览更多唱片">更多 ↗</button></div>
-        <div class="mini-albums"><button data-album="0"><img src="assets/cover-coast.svg" alt=""><span><span class="album-title">Coastline <em class="new-badge" aria-label="新推荐">NEW</em></span><small>海边的灵感</small></span><b aria-hidden="true">↗</b></button><button data-album="3"><img src="assets/cover-amber.svg" alt=""><span><span class="album-title">Amber Hours <em class="new-badge" aria-label="新推荐">NEW</em></span><small>留一点暖意</small></span><b aria-hidden="true">↗</b></button><button data-album="4"><img src="assets/cover-night.svg" alt=""><span><span class="album-title">Blue Hour <em class="new-badge" aria-label="新推荐">NEW</em></span><small>把夜色唱轻</small></span><b aria-hidden="true">↗</b></button></div>
-        <p class="recommendation-note">封面灵感 · 暂无可唱伴奏</p>
-      </section>
+    <aside class="home-recommendations" aria-label="小满的陪伴">
       <div class="player-decoration home-companion"><img class="pixel-art" src="assets/companion-idle.png" alt="小满"><span>我是小满，第一句交给你。</span></div>
     </aside>
   </div>
@@ -103,7 +101,7 @@ body[data-page="1"] .companion{border-color:#49604f;background:#1a2722;margin-to
 <section class="panel recording-room" id="step1" tabindex="-1" hidden aria-labelledby="recordSongTitle">
 <div class="rec-heading"><p class="label">02 / 唱一段 <span></span></p><span id="roomState" class="room-state" role="status">准备开唱</span></div>
 <div class="rec-song"><img id="recordCover" alt="" width="88" height="88"><div><p class="song-eyebrow" id="recordArtist">当前歌曲 · 已载入伴奏</p><h1 id="recordSongTitle">Back to December</h1><p class="song-subline">戴上耳机，把这一句唱给自己。</p></div></div>
-<div class="record-deck"><div class="deck-heading"><span>伴奏时间轴</span><span>每次最多录 90 秒</span></div><div id="dock1"></div><p class="rec-entry status">起唱位置 <strong id="startPoint">0:00.0</strong><span id="recordingTip"></span><span id="recRemaining"></span></p></div>
+<div class="record-deck"><div class="deck-heading"><span id="recordTimelineTitle">伴奏时间轴</span><span>每次最多录 90 秒</span></div><div id="dock1"></div><p class="rec-entry status">起唱位置 <strong id="startPoint">0:00.0</strong><span id="recordingTip"></span><span id="recRemaining"></span></p></div>
 <div class="rec-controls" role="group" aria-label="录歌主要操作">
 <section class="mic-input-meter" id="micInputMeter" data-state="idle" aria-labelledby="micLevelTitle">
 <div class="mic-meter-heading"><h2 id="micLevelTitle">我的声音</h2><span id="micLevelStatus" role="status" aria-live="polite">开唱后，看看你的声音</span><output id="micLevelValue" aria-hidden="true">—</output></div>
@@ -226,4 +224,4 @@ body[data-page="1"] .companion{border-color:#49604f;background:#1a2722;margin-to
 <script src="harmony-rules.js"></script>
 <script src="audio-engine.js"></script>
 <script src="app.js"></script>
-<script src="home.js"></script><script src="story.js"></script><script src="guide.js"></script><script src="learning.js"></script></body></html>
+<script src="home.js"></script><script src="discovery.js"></script><script src="story.js"></script><script src="guide.js"></script><script src="learning.js"></script></body></html>

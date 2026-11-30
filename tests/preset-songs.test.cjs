@@ -49,7 +49,7 @@ function fixture({failure, confirm = true} = {}) {
   const old = {bed: {duration: 200}, ref: {duration: 9}, rawVoice: {duration: 9}, lyrics: [{at: 7, text: 'Existing lyrics'}]};
   const decoded = {duration: 237};
   const context = {
-    busy: false, recording: null, generating: false, ref: old.ref, rawVoice: old.rawVoice,
+    sampleRate:48000, MAX:90, busy: false, recording: null, generating: false, ref: old.ref, rawVoice: old.rawVoice,
     bed: old.bed, songName: 'Existing song', session: 10, lyricRef: old.lyrics, lyricName: 'Existing LRC',
     ranges: [[1, 3]], held: 1, selectAllClip: false, hearingWindows: [[1, 3]], activeStems: [],
     faders: new Map([['voice', {value: .8}]]), example: true, position: 7, harm: {}, arranged: [],
@@ -66,6 +66,7 @@ function fixture({failure, confirm = true} = {}) {
     navigate: step => calls.navigation.push(step),
     audio: () => ({
       resume: async () => {},
+      createBuffer: (channels,length,rate) => ({numberOfChannels:channels,length,sampleRate:rate,duration:length/rate}),
       decodeAudioData: async bytes => {
         calls.decoded.push(bytes);
         if (failure === 'decode') throw new Error('Unsupported audio');
@@ -94,7 +95,7 @@ test('BY2 preset loads external audio and original LRC into a fresh recording se
   assert.equal(context.bed, decoded);
   assert.equal(context.songName, '我知道');
   assert.equal(elements.get('recordArtist').textContent, 'BY2 · 内置伴奏');
-  assert.equal(elements.get('recordCover').src, 'assets/cover-wo-zhidao.svg');
+  assert.equal(elements.get('recordCover').src, 'assets/cover-wo-zhidao-painted.jpg');
   assert.equal(context.lyricName, '内置歌词 · 我知道');
   assert.deepEqual(plain(context.lyricRef), lyrics.parse(by2Lyrics));
   assert.equal(context.ref, null);
@@ -187,7 +188,7 @@ test('Dou Quan preset loads its audio, artist, artwork and complete supplied LRC
   assert.equal(context.bed, decoded);
   assert.equal(context.songName, '兜圈');
   assert.equal(elements.get('recordArtist').textContent, '林宥嘉 · 内置伴奏');
-  assert.equal(elements.get('recordCover').src, 'assets/cover-dou-quan.svg');
+  assert.equal(elements.get('recordCover').src, 'assets/cover-dou-quan-painted.jpg');
   assert.equal(context.lyricName, '内置歌词 · 兜圈');
   assert.deepEqual(plain(context.lyricRef), lyrics.parse(douQuanLyrics));
   assert.deepEqual(calls.navigation, [1]);
@@ -233,4 +234,39 @@ test('switching BY2 and Dou Quan clears old lyric selections, pasted text and so
   assert.equal(context.lyricName, '内置歌词 · 我知道');
   assert.equal(elements.get('recordArtist').textContent, 'BY2 · 内置伴奏');
   assert.match(elements.get('recInfo').textContent, /后半段待补充/);
+});
+
+
+test('named classic starts a silent recording room without fetching an invented backing or lyrics', () => {
+  const {context,calls,elements}=fixture();
+  assert.equal(context.startAcapella(0),true);
+  assert.equal(context.songName,'后来');
+  assert.equal(context.bed.duration,90);
+  assert.equal(context.ref,null);
+  assert.equal(context.rawVoice,null);
+  assert.deepEqual(plain(context.lyricRef),[]);
+  assert.deepEqual(calls.fetch,[]);
+  assert.deepEqual(calls.navigation,[1]);
+  assert.equal(elements.get('recordArtist').textContent,'刘若英 · 清唱模式 · 无伴奏');
+  assert.equal(elements.get('recordTimelineTitle').textContent,'清唱时间轴');
+});
+test('classic selection preserves existing take when cancelled, busy or invalid', () => {
+  for (const kind of ['cancel','busy','recording','generating','invalid']) {
+    const {context,calls,old}=fixture({confirm:kind!=='cancel'});
+    if(['busy','recording','generating'].includes(kind))context[kind]=true;
+    assert.equal(context.startAcapella(kind==='invalid'?999:1),false);
+    assert.equal(context.ref,old.ref);
+    assert.equal(context.bed,old.bed);
+    assert.deepEqual(calls.navigation,[]);
+  }
+});
+test('switching from a cappella back to supplied accompaniment restores mode and original LRC', async () => {
+  const {context,calls,elements}=fixture();
+  context.startAcapella(1);
+  await context.loadBuiltInSong(7);
+  assert.equal(context.songName,'兜圈');
+  assert.equal(elements.get('recordArtist').textContent,'林宥嘉 · 内置伴奏');
+  assert.equal(elements.get('recordTimelineTitle').textContent,'伴奏时间轴');
+  assert.deepEqual(plain(context.lyricRef),lyrics.parse(douQuanLyrics));
+  assert.deepEqual(calls.fetch,['assets/dou-quan.m4a','assets/dou-quan.lrc']);
 });

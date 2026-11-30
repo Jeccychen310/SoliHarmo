@@ -5,7 +5,6 @@ window.HarmonyDiary?.mount(diaryMount);
 const homeDate = document.getElementById('homeDate');
 homeDate.textContent = new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long'}).format(new Date());
 document.getElementById('homeImport').addEventListener('click',()=>document.getElementById('backFile').click());
-document.getElementById('homeFeatured').addEventListener('click',()=>{chooseAlbum(featuredAlbum);document.getElementById('featured').click();});
 document.querySelectorAll('[data-album]').forEach(button=>button.addEventListener('click',()=>{navigate(-1);chooseAlbum(Number(button.dataset.album));}));
 function openSongLibrary(){
   if(busy||recording||generating)return;
@@ -15,14 +14,7 @@ function openSongLibrary(){
 document.getElementById('welcomeDemo').addEventListener('click',openSongLibrary);
 
 document.getElementById('openRecordings').addEventListener('click',()=>window.HarmonyDiary?.openLibrary());
-document.getElementById('freeSing').addEventListener('click',()=>{
-  if(busy||recording||generating)return;
-  if(ref&&!confirm('要开始一段新的清唱吗？当前片段会被替换，已存进曲库的录音会保留。'))return;
-  const silence=audio().createBuffer(1,MAX*sampleRate,sampleRate);
-  newBed(silence,'随便唱唱');
-  navigate(1);
-  set('recInfo','没有伴奏也没关系，准备好就开唱。');
-});
+document.getElementById('freeSing').addEventListener('click',()=>startAcapella());
 const dropZone=document.getElementById('homeDrop');
 let dragCount=0;
 dropZone.addEventListener('dragenter',e=>{e.preventDefault();dragCount++;dropZone.classList.add('is-dragging');});
