@@ -63,3 +63,24 @@ test('rejects unknown voices and honours cancellation', () => {
   assert.throws(() => humanizer.process([0, 1], {sampleRate, voice: 'upper-third'}), /音轨无效/);
   assert.throws(() => humanizer.process(new Float32Array(8), {sampleRate, voice: 'upper-third', signal: {aborted: true}}), {name: 'AbortError'});
 });
+
+test('three feels move from tight to relaxed without going out of tune', () => {
+  const feels = ['close', 'natural', 'loose'].map(feel => humanizer.profileFor('upper-third', feel));
+  for (const key of ['delayMs', 'driftMs', 'room']) assert.ok(feels[0][key] < feels[1][key] && feels[1][key] < feels[2][key], key);
+  assert.ok(humanizer.maxDriftCents(feels[2]) < 25);
+  assert.ok(feels[2].delayMs < 45, 'still one phrase, never an echo');
+  assert.throws(() => humanizer.profileFor('upper-third', 'robot'), /质感/);
+  assert.deepEqual(Object.values(humanizer.FEELS).map(feel => feel.label), ['贴近', '自然', '松弛']);
+});
+
+test('the room adds a tail after the voice stops and stays quieter than the voice', () => {
+  const input = new Float32Array(sampleRate);
+  input.set(sine(440, .25));
+  const dryProfile = {...humanizer.PROFILES['upper-third'], room: 0};
+  const dry = humanizer.process(input, {sampleRate, voice: 'upper-third', profile: dryProfile});
+  const wet = humanizer.process(input, {sampleRate, voice: 'upper-third'});
+  const tail = data => rms(data.subarray(sampleRate * .35, sampleRate * .6));
+  assert.ok(tail(wet) > tail(dry) * 5 + 1e-5, 'reverb tail is present');
+  assert.ok(tail(wet) < rms(wet.subarray(0, sampleRate * .25)) * .25, 'tail stays behind the voice');
+  assert.ok(Math.max(...wet.map(Math.abs)) <= .6, 'no gain build-up');
+});

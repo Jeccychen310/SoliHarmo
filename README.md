@@ -11,7 +11,7 @@
 [![在线体验](https://img.shields.io/badge/在线体验-打开录音室-7c8fb5?style=for-the-badge)](https://rayford295.github.io/SoliHarmo/)
 
 [![Deploy](https://img.shields.io/github/actions/workflow/status/rayford295/SoliHarmo/pages.yml?label=部署&style=flat-square&color=8fb5a6)](https://github.com/rayford295/SoliHarmo/actions/workflows/pages.yml)
-![Tests](https://img.shields.io/badge/测试-122_通过-8fb5a6?style=flat-square)
+![Tests](https://img.shields.io/badge/测试-126_通过-8fb5a6?style=flat-square)
 ![No dependencies](https://img.shields.io/badge/npm_依赖-0-c9a0c4?style=flat-square)
 ![In browser](https://img.shields.io/badge/人声-不离开浏览器-d9a3bd?style=flat-square)
 
@@ -37,7 +37,7 @@
 - **待机时**摇头晃脑，隔几秒自己小跳或歪头
 - **你移动鼠标时**她会朝那边看
 - **你录音时**她安静地听，声音大了会冒星光
-- **合唱时**她跟着摆动，飘出音符
+- **播放和合唱时**她按歌曲的速度点头，飘出音符
 
 想让她安静，点一下「静静陪伴」。
 
@@ -54,8 +54,8 @@
 <td width="33%" valign="top"><h3>🎚️ 三种音程</h3>低三度、高三度、高六度，按调性和手动和弦取音。</td>
 </tr>
 <tr>
-<td valign="top"><h3>🫧 像第二遍演唱</h3>和声晚十几毫秒进入，音高轻微起伏，不是锁死的复制品。</td>
-<td valign="top"><h3>🎧 四轨混音</h3>伴奏、人声、上下和声分别调音量，导出合唱 WAV。</td>
+<td valign="top"><h3>🫧 像第二遍演唱</h3>和声晚十几毫秒进入，音高轻微起伏。贴近、自然、松弛三档可选，润色前后一键对比。</td>
+<td valign="top"><h3>🎧 四轨混音</h3>伴奏、人声、上下和声分别调音量，导出合唱 WAV 和分享卡片。</td>
 <td valign="top"><h3>📔 和声日记</h3>录音次数、时长和连续天数，全部存在自己的浏览器。</td>
 </tr>
 </table>
@@ -91,7 +91,7 @@ worker/     云端入口：公共曲库 API 和曲库工作台
 local/      本机服务和启动器（Python）
 scripts/    构建、校验和本地预览脚本
 drizzle/    曲库数据库迁移
-tests/      122 个回归测试
+tests/      126 个回归测试
 docs/       使用说明、引擎、部署、曲库和插画文档
 ```
 
@@ -113,9 +113,13 @@ npm run dev         # 本地预览曲库工作台
 
 ## 路线图
 
-- [x] 和声更像第二遍演唱：每个声部晚 16 到 27 毫秒进入，音高有不到 15 音分的缓慢起伏
-- [x] 和声更干净：削掉移调带来的低频浑浊和刺耳的高频，主唱保持最清楚
-- [x] 小满不用点击也会动：摇头晃脑、小跳、歪头，跟着鼠标看，随状态飘出音符和花瓣
+- [x] 和声像第二遍演唱：晚进入、音高轻微起伏、带一点房间感
+- [x] 三档和声质感：贴近、自然、松弛
+- [x] 润色前后一键对比试听
+- [x] 小满不用点击也会动，播放时按歌曲速度点头
+- [x] 分享卡片：把这一遍存成一张图
+- [x] 可以添加到手机主屏幕
+- [ ] 导出 MP3
 - [ ] 更像自己的音色：现在靠共振峰保护，下一步评估音色模型
 - [ ] 小满的新立绘和口型
 

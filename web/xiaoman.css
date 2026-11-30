@@ -12,7 +12,9 @@ body .companion-stage .companion-touch{
 body[data-companion-activity="listen"] .companion-stage .companion-touch,
 body[data-companion-activity="mark"] .companion-stage .companion-touch{--xm-sway:1.5deg;--xm-lift:-3px;animation-duration:4.2s}
 body[data-companion-activity="think"] .companion-stage .companion-touch{--xm-sway:4deg;--xm-lift:-2px;animation-duration:5.4s}
-body[data-companion-activity="sing"] .companion-stage .companion-touch{--xm-sway:5deg;--xm-lift:-8px;animation-duration:1.5s}
+/* While a song plays she nods at its tempo: studio-extras.js measures it into --xm-beat. */
+body[data-companion-activity="play"] .companion-stage .companion-touch{--xm-sway:3.5deg;--xm-lift:-6px;animation-duration:var(--xm-beat,1.5s)}
+body[data-companion-activity="sing"] .companion-stage .companion-touch{--xm-sway:5deg;--xm-lift:-8px;animation-duration:var(--xm-beat,1.5s)}
 body .companion-stage .companion-touch[data-xm-act="hop"]{animation:xm-bob 3.2s ease-in-out infinite,xm-hop .95s cubic-bezier(.3,.7,.3,1)}
 body .companion-stage .companion-touch[data-xm-act="wiggle"]{animation:xm-bob 3.2s ease-in-out infinite,xm-wiggle 1s ease-in-out}
 body .companion-stage .companion-touch[data-xm-act="tilt"]{animation:xm-bob 3.2s ease-in-out infinite,xm-tilt 1.5s ease-in-out}
@@ -58,3 +60,8 @@ body[data-companion-hidden="true"] #miniCompanion{animation-play-state:paused!im
   body .companion-stage .companion-touch,#miniCompanion,.xm-halo,.xm-shadow{animation:none!important;rotate:none;translate:none}
   .xm-particle{display:none}
 }
+
+/* Harmony feel choice and the before/after switch. */
+.feel-choice{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.feel-choice select{min-width:92px}
+#harmonyCompare[aria-pressed="true"]{outline:2px dashed #9aa6c4;outline-offset:2px}
