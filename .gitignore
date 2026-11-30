@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.duet-env/
+.studio-port
+.DS_Store
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+.wrangler/

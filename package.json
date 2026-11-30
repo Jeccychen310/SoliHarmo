@@ -1,0 +1,11 @@
+{
+  "name": "duet-studio-pixel",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build-cloud.mjs",
+    "validate": "node scripts/validate-cloud.mjs",
+    "test": "node --test tests/diary.test.cjs tests/cloud.test.mjs"
+  }
+}
